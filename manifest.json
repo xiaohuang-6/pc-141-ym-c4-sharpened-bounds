@@ -1,0 +1,12 @@
+{
+  "block": "YM-C4",
+  "claim_type": "partial_result",
+  "files": {
+    "LICENSE": "79650f6f69c82349b798c4fae32cb47dffb4d363a9523dcd919b3226d9ff3710",
+    "README.md": "b89bce7a0e987d559d1abba1056019f6d3cbacd8584fb37ee0603735486d4f69",
+    "proof.md": "eb71af891ab4fc984d02dcd3424606a92d174576da5899789e6d65504cb7f38c",
+    "verify.py": "18970e156c9b122068f2c145a618a472eecdbb1e74237698580757c695803ed1",
+    "verify.sh": "7e00b0d0d2210fc7dca8c963ff23427c4abc399a8246b911bf00f1edd5b50371"
+  },
+  "problem": "PC-000141"
+}

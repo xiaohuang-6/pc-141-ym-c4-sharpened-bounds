@@ -1,0 +1,20 @@
+# Development Log — PC-141 · YM-C4
+
+## 2026-12-26 — Literature Check & Prior-Submission Audit
+- Inspected live `YM-C4` specification at `https://openrsi.foundation/openrsi-physics/yang-mills/YM-C4/` and all three accepted GitHub issues (`#6601`, `#6883`, `#7229`) plus accepted `#6645` (`YM-C2`).
+- Audited `7229_proof.md` and `7229_verify.py` line-by-line; confirmed `#7229` is sound and identified multiple substantial algebraic, Lie-group, and combinatorial tightenings.
+- Verified primary arXiv metadata directly (`arXiv:2202.10375` Adhikari–Cao 2025; `arXiv:2502.14421` Guo–Li–Yang–Zhu 2025 — caught and avoided misattribution).
+
+## Caught Issues & Refinements During Derivation
+1. **Fan congestion test bug (`m = 2r + 5`):** Initial Python check for arbitrary non-power-of-two `r` used `m = 2r + 5`, which went negative at `r = 33` (`2*(2^6 - 1) = 126 > 71`). Fixed to `m = 4r + 5` (matching `2*(2^ell - 1) <= 4r - 6 < m` for `J >= 4`).
+2. **Boundary remainder in fan congestion proof:** Caught `ell/(4r) + 1/r <= 1/4 + 1/2 = 3/4` (not `1/2`), updating the exact additive constant from `28/3` to `59/6 < 10` (checked across all `r = 2..64`).
+3. **Worst-case `r = 2k + 1` in per-stage congestion:** Caught that `q = 1` (`r = 2k + 1`) gives per-stage `2*(sy + st) ~ 3.83`, so replaced a naive uniform stage bound with the geometric-tail sum `2 * sum(s_y + s_t) <= (9/4)*ell + 59/6 < (9/4)*log2(2r) + 10`.
+4. **General-`r` swap sum `sqrt(2)` factor:** For non-power-of-two `r`, `2^{ell-1}` can approach `r` rather than `r/2`, adding a naive `sqrt(2)` factor. Fixed cleanly by splitting the top stage `K = 2^{ell-1}` (`r = K + t`, only one side of anchor `a` can reach `K`) and applying Cauchy–Schwarz to get `sqrt(30 + 12*sqrt(2)) < 7` (`288 < 361`), strictly better than `#7229`'s `10`.
+5. **Final-step `h_i/r_i` when `r_{k-1} = 1`:** Caught that `r_i = floor(h_i/J)` can equal `1` at the final step (`h_{k-1}/r_{k-1} <= 2J - 1`), where `Y(1) = 0`. Handled both `r_{k-1} = 1` and `r_{k-1} >= 2` explicitly, bounding total excess by `J - 2`.
+6. **Factor of 2 in `1 - r_w`:** Caught an extraneous factor of 2 in an early draft estimate for `1 - r_w` (`A_W - C_1 = D/2` divided by `A_W >= 1/2` gives `K_N^{tr} L / (W b)`, not `2 K_N^{tr} L / (W b)`), halving the certified wide-cylinder `O(b^{-2})` constant to `151,616` (`SU(2)`) and `3,070,224` (`SU(3)`).
+7. **Exact rational `c_conc_sqrt_hi` at `J = 512`:** Initial `1415/1000` failed `c_conc = 2048/1021 = 2.00588`; bumped to `1417/1000` (`2.007889`).
+8. **Corollary 1B `K = 1` vs. `K = 4`:** `(3/100, 3/100, 1/20)` has one-step ratio `1.03525 > 1` on `b`, so we certified three exact `K = 1` triples (up to `rho_PP = 19/400 = 0.0475`) in `Fraction` and `(3/100, 3/100, 1/20)` via `K = 4` contraction (`lam4 ~ 0.971750 < 1`, governed by `b_4/b_0 = 0.029153/0.030000`, with `c_4/c_0 = 0.85758`) in 80-dps Arb intervals with total-degree `>= 2` homogeneity proof.
+12. **Smoke check caught three minor issues:** Fixed `sum(..., sp.zeros(N))` in `SymPy` matrix sums in `verify.py`, corrected the summary prose for `lam4` from `c_4/c_0 = 0.85758` to `max(a_4/a_0, b_4/b_0, c_4/c_0) = 0.971750` in `proof.md` and `log.md`, and tightened `T16` from `beta_fan = 2` (which the actual fan beats on `r=2..36`) to `beta_fan = 3/2` (`r=4` achieves `1.625*ell`).
+9. **Aborted slow `Fraction` loop:** Cancelled a 5-iteration rational squaring loop on `(3/100, 3/100, 1/20)` that blew up denominator bit-lengths; switched `K = 4` checking to 80-dps `python-flint` Arb balls.
+10. **Toron/Polyakov thought experiment:** Verified mathematically that `E|Tr H_y|^2 -> N` (not `N^2`) in 2D `T^2` and `1` on a 2D free cylinder, so did not claim an unproved `E|Tr H_y|^2 >= N^2 - O(L/b)` lower bound; kept `E|Tr H_y|^2 >= 1` from `#6883` eq. (8) rigorously intact.
+11. **Dual-engine verification & tamper tests:** Built `verify.py` combining `SymPy` symbolic identities, exact `fractions.Fraction`, 80-dps `python-flint` Arb, manifest SHA-256 checking, and 16/16 adversarial tamper tests; verified via Slurm CPU double-run and fresh remote `clean-clone`.
