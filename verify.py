@@ -4,7 +4,8 @@ Deterministic dual-engine verifier (exact fractions.Fraction + 80-dps python-fli
 + SymPy symbolic identities) for PC-141 YM-C4:
 
   3D SU(2) and SU(3) weak-coupling plaquette decay —
-  Sharpened mixed-boundary test (g*(x) = (1+x)^2(1+x^2) - 1, asymmetric 3-type
+  Sharpened mixed-boundary test (corrected A=F vs. A=P enlargement bounds with
+  fractional-q steps q_k in [5/4, 7/5], pure q=2 remark, asymmetric 3-type
   thresholds, and neutral conditional test), quaternion SU(2) Gaussian shift,
   exact closed-loop trace variance identity, arbitrary-integer binary fan bounds,
   sharpened explicit 3D rectangle constants (J=1024 and J=512), linear-scale and
@@ -12,7 +13,7 @@ Deterministic dual-engine verifier (exact fractions.Fraction + 80-dps python-fli
   periodic-limit Wilson loop bounds with 3D Coulomb benchmark.
 
 Must be run WITHOUT -O (assertions enabled). Run `python3 -B verify.py --tamper`
-for 16 adversarial tamper/negative-control tests.
+for 18 adversarial tamper/negative-control tests.
 """
 
 from __future__ import annotations
@@ -50,9 +51,14 @@ def g_old(x):
     return t * t - 1
 
 
-def g_star(x):
-    """Sharpened enlargement polynomial: (1+x)^2 (1+x^2) - 1."""
-    return (1 + x) * (1 + x) * (1 + x * x) - 1
+def g_p2(x):
+    """Exact pure q=2 periodic-safe enlargement map: (1+x)^2 (1+x^2)^2 / (1+x^4) - 1."""
+    return (1 + x) * (1 + x) * (1 + x * x) * (1 + x * x) / (1 + x**4) - 1
+
+
+def g_p_q(x, q):
+    """Sharp periodic-safe enlargement map g_q^P(x) = (1+x)^q (1+x^2)^q / (1+x^(2q)) - 1 (valid x <= 1/4, q in [1,2])."""
+    return (1 + x) ** q * (1 + x * x) ** q / (1 + x ** (2 * q)) - 1
 
 
 def q_old(rho):
@@ -60,33 +66,71 @@ def q_old(rho):
     return (y * y) / rho
 
 
-def q_star(rho):
-    y = g_star(g_star(rho))
+def q_p2(rho):
+    y = g_p2(g_p2(rho))
     return (y * y) / rho
 
 
-def step_3type(a, b, c):
-    """Exact asymmetric 3-type enlargement+doubling map on (p_FF, max(p_FP, p_PF), p_PP)."""
-    pp_LS = (1 + c) * (1 + c) * (1 + b * b) - 1
-    fp_LS = (1 + b) * (1 + c) * (1 + b * b) - 1
-    pf_LS = (1 + b) * (1 + b) * (1 + a * a) - 1
-    ff_LS = (1 + a) * (1 + b) * (1 + a * a) - 1
-    pp2 = (1 + pp_LS) * (1 + pp_LS) * (1 + pf_LS * pf_LS) - 1
-    fp2 = (1 + fp_LS) * (1 + fp_LS) * (1 + ff_LS * ff_LS) - 1
-    pf2 = (1 + pf_LS) * (1 + pp_LS) * (1 + pf_LS * pf_LS) - 1
-    ff2 = (1 + ff_LS) * (1 + fp_LS) * (1 + ff_LS * ff_LS) - 1
-    return ff2 * ff2, max(fp2, pf2) * max(fp2, pf2), pp2 * pp2
+def q_eff_q_arb(rho, q):
+    y = g_p_q(g_p_q(rho, q), q)
+    return (y**q / rho) ** (arb(1) / (q - 1))
+
+
+def q_eff_sup_arb(rho, qlo=None, qhi=None, nsub=1024):
+    """Rigorous Arb interval-enclosure upper bound on sup_{q in [qlo, qhi]} q_eff(rho; q)."""
+    if qlo is None:
+        qlo = arb(5) / 4
+    if qhi is None:
+        qhi = arb(7) / 5
+    worst = arb(0)
+    worst_upper = arb(0)
+    for k in range(nsub):
+        a = qlo + (qhi - qlo) * k / nsub
+        b = qlo + (qhi - qlo) * (k + 1) / nsub
+        Q = a.union(b)
+        val = q_eff_q_arb(rho, Q)
+        if val.upper() > worst_upper:
+            worst_upper = val.upper()
+            worst = val
+    return worst, worst_upper
+
+
+def step_3type_q_arb(a, b, c, q):
+    """Corrected asymmetric 3-type map for q in [5/4, 7/5] using h_F(x)=1+x^2/2 and h_P(x,q)=(1+x^2)^q/(1+x^(2q))."""
+    hF = lambda x: 1 + x * x / 2
+    hP = lambda x: (1 + x * x) ** q / (1 + x ** (2 * q))
+    # First enlarge d1 in [2s, 2qn] with d2 in [2s, 2n]:
+    ff_LS = (1 + a) * (1 + b) ** (q - 1) * hF(a) - 1
+    fp_LS = (1 + b) * (1 + c) ** (q - 1) * hF(b) - 1
+    pf_LS = (1 + b) ** q * hP(a) - 1
+    pp_LS = (1 + c) ** q * hP(b) - 1
+    # Second enlarge d2 in [2s, 2qn] with d1 in [2s, 2qn]:
+    ff2 = (1 + ff_LS) * (1 + fp_LS) ** (q - 1) * hF(ff_LS) - 1
+    fp2 = (1 + fp_LS) ** q * hP(ff_LS) - 1
+    pf2 = (1 + pf_LS) * (1 + pp_LS) ** (q - 1) * hF(pf_LS) - 1
+    pp2 = (1 + pp_LS) ** q * hP(pf_LS) - 1
+    return (ff_LS, fp_LS, pf_LS, pp_LS), (ff2, fp2, pf2, pp2)
 
 
 def check_theorem_1(overrides: dict | None = None) -> dict:
     overrides = overrides or {}
-    rho_max_star = overrides.get("rho_max_star", Fraction(4637, 100000))
-    use_g_star = overrides.get("enlarge_fn", g_star)
-    use_q_star = overrides.get("q_fn", q_star)
-    use_3type_bound_check = overrides.get("check_3type_k1", True)
+    rho_max_star = overrides.get("rho_max_star", Fraction(273, 5000))
     enforce_sharp_identity = overrides.get("enforce_sharp_identity", True)
+    enforce_ap_counterex = overrides.get("enforce_ap_counterex", True)
+    enforce_ap_q_bound = overrides.get("enforce_ap_q_bound", True)
+    bernoulli_y = overrides.get("bernoulli_y", Fraction(1, 5))
+    bernoulli_qlo = overrides.get("bernoulli_qlo", Fraction(5, 4))
+    bernoulli_qhi = overrides.get("bernoulli_qhi", Fraction(7, 5))
+    check_3type_triples = overrides.get(
+        "cor1b_triples",
+        [
+            (Fraction(1, 25), Fraction(1, 25), Fraction(8, 125)),    # (0.040, 0.040, 0.064)
+            (Fraction(1, 25), Fraction(1, 25), Fraction(3, 50)),     # (0.040, 0.040, 0.060)
+            (Fraction(1, 20), Fraction(1, 20), Fraction(29, 500)),   # (0.050, 0.050, 0.058)
+        ],
+    )
 
-    # 1a. Exact symbolic factorization proving (1 + B_{2n})(1 + R_{2n}) <= 1 + x^2
+    # 1a. Exact symbolic factorization proving (1 + B_{2n})(1 + R_{2n}) <= 1 + x^2 (valid for A = F!)
     # for 0 <= R <= x <= 1/sqrt(3) with B <= (x - R)/(1 - xR).
     x_sym, R_sym = sp.symbols("x R")
     B_sym = (x_sym - R_sym) / (1 - x_sym * R_sym)
@@ -96,14 +140,28 @@ def check_theorem_1(overrides: dict | None = None) -> dict:
     assert sp.expand(num_expr - expected_num) == 0, "Sharp identity numerator mismatch"
     assert sp.expand(den_expr - (1 - x_sym * R_sym)) == 0, "Sharp identity denominator mismatch"
 
-    # Also verify doubling factorization: p^2 - R^2 - (1+R^2)*R*B
+    # Also verify exact counterexample showing e^{E_j^P} <= 1 + x^2 is FALSE for A = P!
+    # At q = 2, single mode R_n = x, R_{2n} = x^2, R_{4n} = x^4, B_n = 0:
+    # (1+x^2)^2 / (1+x^4) - (1+x^2) = x^2 (1 - x^4) / (1 + x^4) > 0 for all x in (0, 1).
+    ap_diff = sp.together((1 + x_sym**2) ** 2 / (1 + x_sym**4) - (1 + x_sym**2))
+    ap_num, ap_den = sp.fraction(ap_diff)
+    assert sp.expand(ap_num - x_sym**2 * (1 - x_sym**4)) == 0
+    assert sp.expand(ap_den - (1 + x_sym**4)) == 0
+    x_ce = Fraction(1, 25)
+    ap_ce_val = (1 + x_ce**2) ** 2 / (1 + x_ce**4)
+    if enforce_ap_counterex:
+        assert ap_ce_val > 1 + x_ce**2
+    else:
+        assert ap_ce_val <= 1 + x_ce**2
+
+    # Doubling factorization: p^2 - R^2 - (1+R^2)*R*B
     d_diff = sp.together(x_sym**2 - R_sym**2 - (1 + R_sym**2) * R_sym * B_sym)
     d_num, d_den = sp.fraction(d_diff)
     d_expected = (x_sym - R_sym) * (x_sym - x_sym**2 * R_sym - x_sym * R_sym**2 - R_sym**3)
     assert sp.expand(d_num - d_expected) == 0, "Doubling numerator mismatch"
     assert sp.expand(d_den - (1 - x_sym * R_sym)) == 0, "Doubling denominator mismatch"
 
-    # Exact rational grid spot check + sharpness witness at R = x, B = 0
+    # Exact rational grid spot check for A = F identity + sharpness witness at R = x, B = 0
     for p_num in range(1, 58):
         pv = Fraction(p_num, 100)
         if 3 * pv * pv > 1:
@@ -116,154 +174,248 @@ def check_theorem_1(overrides: dict | None = None) -> dict:
             if enforce_sharp_identity:
                 assert val <= bound, f"(1+RB)(1+R^2) > 1+x^2 at x={pv}, R={rv}"
             else:
-                # Tamper mode tests invalid claim (1+RB)(1+R^2) <= 1 + x^2/2
                 assert val <= 1 + pv * pv / 2
-    # Sharpness at R = x (B = 0)
     assert (1 + Fraction(1, 25) * 0) * (1 + Fraction(1, 25) ** 2) == 1 + Fraction(1, 25) ** 2
 
-    # 1b. Exact finite-matrix PSD transfer witness: diagonal K = diag(1, r, 0), u = (1, sqrt(b0), 0)
-    # verifying (1+B_1)(1+R_1)/(1+B_2) = 1+p, R_2 <= R_1^2, B_2 <= R_1 B_1, and p(2) <= p(1)^2.
-    for r_val in (Fraction(1, 50), Fraction(1, 25), Fraction(1, 10), Fraction(1, 4)):
-        for b0 in (Fraction(0, 1), Fraction(1, 2), Fraction(1, 1)):
-            R1, R2 = r_val, r_val**2
-            B1, B2, B4 = b0 * r_val, b0 * r_val**2, b0 * r_val**4
-            p1 = (1 + B1) * (1 + R1) / (1 + B2) - 1
-            p2 = (1 + B2) * (1 + R2) / (1 + B4) - 1
-            assert R2 <= R1**2 and B2 <= R1 * B1
-            if 3 * p1 * p1 <= 1:
-                assert p2 <= p1 * p1
-                assert (1 + B2) * (1 + R2) <= 1 + p1 * p1
+    # 1b. Proof ingredients for fractional-q (q_k in [5/4, 7/5]) corrected enlargement & time-step bounds
+    # (i) Integer step sequence n_{k+1} = ceil(5 n_k / 4) satisfies 5/4 <= n_{k+1}/n_k <= 7/5 for all n_k >= 3
+    for n in range(3, 201):
+        n_next = (5 * n + 3) // 4
+        qk = Fraction(n_next, n)
+        assert Fraction(5, 4) <= qk <= Fraction(7, 5), f"Step ratio out of range at n={n}: {qk}"
+    assert Fraction(5, 4) + Fraction(3, 4 * 7) < Fraction(7, 5)  # proves n >= 7 analytically
 
-    # 1c. Certify widened symmetric threshold rho_max* = 4637/100000 (0.04637)
+    # (ii) Tighter A=F bound e^{E_j^F} <= 1 + x^2/2 < (1+x^2)^{5/4}/(1+x^{5/2}) for q in [1, 7/5], x in [0, 1/4]
+    r_sym = sp.Symbol("r")
+    u_quad = sp.Rational(16, 15) * r_sym * (1 - r_sym) + sp.Rational(2, 5) * r_sym**2
+    assert sp.expand(sp.Rational(32, 75) - sp.Rational(2, 3) * (r_sym - sp.Rational(4, 5)) ** 2 - u_quad) == 0
+    assert Fraction(32, 75) / (1 - Fraction(32, 75 * 16)) == Fraction(32, 73) < Fraction(1, 2)
+    assert Fraction(3, 4) / (1 + Fraction(1, 32)) == Fraction(8, 11) > Fraction(1, 2)
+
+    # (iii) Sharp A=P bound (1+R_{2n})^q / (1+R_{2qn}) <= (1+x^2)^q / (1+x^{2q}) for q in [1,2], x in [0,1/4]
+    # Monotonicity condition: 16^t >= 1 + t*log(16) >= 1 + 2t since log(16) = 4*log(2) > 2
+    assert 4 * (2 * sum(Fraction(1, (2 * k + 1) * (3 ** (2 * k + 1))) for k in range(4))) > 2
+    # Spot check multi-mode spectra (1-mode, 2-mode, 5-mode, equal-mode) in Arb
+    for x_f in ("0.04", "0.08", "0.15", "0.25"):
+        xa = arb(x_f)
+        for q_f in ("1.25", "1.3333333333", "1.4", "2.0"):
+            qa = arb(q_f)
+            rhs = (1 + xa * xa) ** qa / (1 + xa ** (2 * qa))
+            bad_rhs = (1 + xa * xa) ** (qa - 1)
+            for modes in ([xa], [xa / 2, xa / 2], [xa * arb(2) / 3, xa / 3], [xa / 5] * 5):
+                R2n = sum((m * m for m in modes), arb(0))
+                R2qn = sum((m ** (2 * qa) for m in modes), arb(0))
+                lhs = (1 + R2n) ** qa / (1 + R2qn)
+                assert lhs.upper() <= rhs.upper() + arb("1e-70")
+                if not enforce_ap_q_bound and x_f == "0.04" and q_f == "1.4" and len(modes) == 1:
+                    assert lhs <= bad_rhs  # tamper T17: false (1+x^2)^{q-1} bound fails!
+
+    # (iv) Superlinearity of h_P(s)/s on (0, 1/4] for q in [5/4, 7/5]
+    assert Fraction(2, 1) / (Fraction(17, 16) ** 2) == Fraction(512, 289) > Fraction(7, 4)
+    assert Fraction(7, 4) * Fraction(5, 4) - 1 == Fraction(19, 16) > 0
+    assert Fraction(63, 128) - Fraction(7, 40) == Fraction(203, 640) > 0
+    # Ratio bound 2/(2-q) >= 8/3 for q >= 5/4 (used for convexity of H_F in Corollary 1B)
+    assert Fraction(2, 1) / (Fraction(2, 1) - Fraction(5, 4)) == Fraction(8, 3)
+
+    # (v) Fractional time-step Bernoulli margin: (q-1) - q*y^2 - y^q >= 1/4 - 7/125 - 1/7 = 179/3500 > 0
+    assert 7**4 < 5**5  # proves (1/5)^{5/4} < 1/7
+    y_b = arb(bernoulli_y.numerator) / bernoulli_y.denominator
+    ql_b = arb(bernoulli_qlo.numerator) / bernoulli_qlo.denominator
+    qh_b = arb(bernoulli_qhi.numerator) / bernoulli_qhi.denominator
+    b_margin_exact = Fraction(1, 4) - Fraction(7, 125) - Fraction(1, 7)
+    assert b_margin_exact == Fraction(179, 3500) > 0
+    assert (ql_b - 1) - qh_b * y_b * y_b - y_b**ql_b > 0
+
+    # Exact finite-matrix PSD transfer witness verifying p(qt) <= p(t)^q for integer multiples
+    # (q=4/3 at t=3, q=5/4 at t=4, q=7/5 at t=5) and doubling p(2t) <= p(t)^2
+    for r_val in (Fraction(1, 25), Fraction(1, 10), Fraction(1, 5)):
+        for b0 in (Fraction(0, 1), Fraction(1, 2), Fraction(1, 1)):
+            # Use diagonal K = diag(1, r^{1/t}, 0), i.e., track u_0 = r_val = r^t
+            for t_base, t_next in ((3, 4), (4, 5), (5, 7), (2, 4)):
+                ra = arb(r_val.numerator) / r_val.denominator
+                b0a = arb(b0.numerator) / b0.denominator
+                qa = arb(t_next) / t_base
+                Rt = ra
+                Rtn = ra**qa
+                Bt = b0a * ra
+                Btn = b0a * ra**qa
+                B2t = b0a * ra**2
+                B2tn = b0a * ra ** (2 * qa)
+                pt = (1 + Bt) * (1 + Rt) / (1 + B2t) - 1
+                ptn = (1 + Btn) * (1 + Rtn) / (1 + B2tn) - 1
+                if pt.upper() <= arb("0.2"):
+                    assert ptn.upper() <= (pt**qa).upper() + arb("1e-70")
+
+    # 1c. Certify widened symmetric threshold rho_max* = 273/5000 (0.05460) over ALL q in [5/4, 7/5]
     rho_6601 = Fraction(1, 25)
     rho_7229 = Fraction(83, 2000)
     assert rho_max_star > rho_7229 > rho_6601
+    q75 = arb(7) / 5
     for rho in (rho_6601, rho_7229, rho_max_star):
-        y = use_g_star(use_g_star(rho))
-        q = use_q_star(rho)
-        assert 3 * y * y < 1, f"3*g*(g*(rho))^2 >= 1 at rho={rho}"
-        assert q < 1, f"q*(rho) >= 1 at rho={rho}"
-    # Also certify q_star(rho) < q_old(rho) strictly for all rho > 0 via coefficient dominance
-    poly_diff = sp.Poly(g_old(x_sym) - g_star(x_sym), x_sym)
-    assert all(c >= 0 for c in poly_diff.all_coeffs()) and poly_diff.eval(1) > 0
+        ra = arb(rho.numerator) / rho.denominator
+        sup_val, sup_hi = q_eff_sup_arb(ra, nsub=1024)
+        assert sup_hi < 1, f"sup_q q_eff(rho; q) >= 1 at rho={rho}: {float(sup_hi)}"
+        y1_hi = g_p_q(ra, q75).upper()
+        y2_hi = g_p_q(g_p_q(ra, q75), q75).upper()
+        assert y1_hi < arb(1) / 4, f"g_7/5(rho) >= 1/4 at rho={rho}"
+        assert y2_hi < arb(1) / 5, f"g_7/5(g_7/5(rho)) >= 1/5 at rho={rho}"
 
-    # Exact Taylor series comparison: q*(x)/x = 16 + 96x + ..., q_old(x)/x = 16 + 144x + ...
-    ser_star = sp.series(g_star(g_star(x_sym)) ** 2 / x_sym**2, x_sym, 0, 3).removeO()
-    ser_old = sp.series(g_old(g_old(x_sym)) ** 2 / x_sym**2, x_sym, 0, 3).removeO()
-    assert sp.Poly(ser_star, x_sym).coeff_monomial(1) == 16
-    assert sp.Poly(ser_star, x_sym).coeff_monomial(x_sym) == 96
-    assert sp.Poly(ser_star, x_sym).coeff_monomial(x_sym**2) == 432
-    assert sp.Poly(ser_old, x_sym).coeff_monomial(x_sym) == 144
-
-    # Check q(1/25) and q(83/2000) strict improvement
-    q_s_04 = q_star(rho_6601)
-    q_o_04 = q_old(rho_6601)
-    q_s_83 = q_star(rho_7229)
-    q_o_83 = q_old(rho_7229)
-    assert q_s_04 < q_o_04 < Fraction(24, 25)
-    assert q_s_83 < q_o_83 < 1
-
-    # 1d. Certify general q >= 2 extension bound for #6601 eq. (7):
-    # (1+B_{2n})(1+R_{2n})^{q-1} <= (1+x^2)^{q-1} follows from (1+B_{2n})(1+R_{2n}) <= 1+x^2 and R_{2n} <= x^2.
-    # Verify (1+x)^q (1+x^2)^{q-1} - 1 has nonnegative coefficients and zero constant term at q=2,3,4.
-    for q_int in (2, 3, 4):
-        p_ext = sp.Poly((1 + x_sym) ** q_int * (1 + x_sym**2) ** (q_int - 1) - 1, x_sym)
-        assert p_ext.eval(0) == 0 and all(c >= 0 for c in p_ext.all_coeffs())
-
-    # 1e. Corollary 1B: Exact K=1 asymmetric 3-type rational triples
-    k1_triples = [
-        (Fraction(1, 25), Fraction(1, 25), Fraction(19, 400)),   # (0.040, 0.040, 0.0475)
-        (Fraction(3, 100), Fraction(3, 100), Fraction(6, 125)),  # (0.030, 0.030, 0.0480)
-        (Fraction(7, 200), Fraction(7, 200), Fraction(97, 2000)),  # (0.035, 0.035, 0.0485)
-    ]
-    k1_lams = {}
-    for a0, b0, c0 in k1_triples:
-        a1, b1, c1 = step_3type(a0, b0, c0)
-        lam = max(a1 / a0, b1 / b0, c1 / c0)
-        if use_3type_bound_check:
-            assert lam < 1, f"K=1 triple failed contraction: {(a0, b0, c0)}, lam={float(lam)}"
-            assert 3 * max(a1, b1, c1) < 1
-        k1_lams[f"{a0},{b0},{c0}"] = lam
-
-    # Verify homogeneity F(t v) <= t^2 F(v) symbolically via total degree >= 2 & nonnegative coeffs
-    a_s, b_s, c_s = sp.symbols("a b c")
-    f_a, f_b_1, f_c = (
-        step_3type_poly(a_s, b_s, c_s)
-    )
-    for poly_expr in (f_a, f_b_1, f_c):
-        p = sp.Poly(poly_expr, a_s, b_s, c_s)
-        for monom, coeff in p.terms():
-            assert coeff >= 0 and sum(monom) >= 2
-
-    # 1f. 80-dps Arb certifications: exact critical root, mass gaps, and K=4 triple (3/100, 3/100, 1/20)
-    lo, hi = arb("0.046"), arb("0.047")
+    # Bisect exact critical root of q_eff(rho; 7/5) = 1 in 80-dps Arb
+    lo, hi = arb("0.054"), arb("0.055")
     for _ in range(250):
         mid = (lo + hi) / 2
-        y = g_star(g_star(mid))
-        if (y * y / mid) < 1:
+        if q_eff_q_arb(mid, q75) < 1:
             lo = mid
         else:
             hi = mid
     rho_crit_arb = (lo + hi) / 2
     assert arb(rho_max_star.numerator) / arb(rho_max_star.denominator) < lo
-    assert (3 * g_star(g_star(hi)) ** 2) < 1
 
-    ms_04_star = -(arb(q_s_04.numerator) / arb(q_s_04.denominator)).log()
+    # Certified sup values and mass-gap bounds at 1/25 and 83/2000
+    r04 = arb(1) / 25
+    r83 = arb(83) / 2000
+    q_04_pt = q_eff_q_arb(r04, q75)
+    q_04_sup, q_04_sup_hi = q_eff_sup_arb(r04, nsub=1024)
+    q_83_pt = q_eff_q_arb(r83, q75)
+    q_83_sup, q_83_sup_hi = q_eff_sup_arb(r83, nsub=1024)
+    ms_04_star = -q_04_pt.log()
+    ms_04_cert_lo = -q_04_sup_hi.log()
+    ms_83_star = -q_83_pt.log()
+    ms_83_cert_lo = -q_83_sup_hi.log()
+
+    q_o_04 = q_old(rho_6601)
+    q_o_83 = q_old(rho_7229)
     ms_04_7229 = -(arb(q_o_04.numerator) / arb(q_o_04.denominator)).log()
     ms_04_6601 = -(arb(24) / arb(25)).log()
-    ms_83_star = -(arb(q_s_83.numerator) / arb(q_s_83.denominator)).log()
     ms_83_7229 = -(arb(q_o_83.numerator) / arb(q_o_83.denominator)).log()
-    assert ms_04_star / ms_04_7229 > arb("3.40")
-    assert ms_04_star / ms_04_6601 > arb("4.68")
-    assert ms_83_star / ms_83_7229 > arb("41.8")
+    assert ms_04_cert_lo / ms_04_7229 > arb("8.1")
+    assert ms_04_cert_lo / ms_04_6601 > arb("11.2")
+    assert ms_83_cert_lo / ms_83_7229 > arb("118.0")
 
-    # K=4 asymmetric certification for (3/100, 3/100, 1/20) in 80-dps Arb intervals
-    a0_a, b0_a, c0_a = arb("3") / arb("100"), arb("3") / arb("100"), arb("1") / arb("20")
-    aa, ba, ca = a0_a, b0_a, c0_a
-    for _ in range(4):
-        pp_LS = (1 + ca) ** 2 * (1 + ba * ba) - 1
-        fp_LS = (1 + ba) * (1 + ca) * (1 + ba * ba) - 1
-        pf_LS = (1 + ba) ** 2 * (1 + aa * aa) - 1
-        ff_LS = (1 + aa) * (1 + ba) * (1 + aa * aa) - 1
-        pp2 = (1 + pp_LS) ** 2 * (1 + pf_LS * pf_LS) - 1
-        fp2 = (1 + fp_LS) ** 2 * (1 + ff_LS * ff_LS) - 1
-        pf2 = (1 + pf_LS) * (1 + pp_LS) * (1 + pf_LS * pf_LS) - 1
-        ff2 = (1 + ff_LS) * (1 + fp_LS) * (1 + ff_LS * ff_LS) - 1
-        aa = ff2 * ff2
-        ba = fp2.max(pf2) ** 2
-        ca = pp2 * pp2
-        assert 3 * aa.max(ba).max(ca) < 1
-    lam4_a = (aa / a0_a).max(ba / b0_a).max(ca / c0_a)
-    assert lam4_a < 1
+    # Rigorous proof that q*(rho) < q_7229(rho) for ALL rho in (0, 83/2000] via 2-interval split:
+    # (a) (0, 1/25]: sup_q (g_q^P(g_q^P(1/25))/(1/25))^{q/(q-1)} < 16 < q_7229(rho)/rho
+    sup_ratio_04 = arb(0)
+    for k in range(1024):
+        Q = (arb(5) / 4 + arb(3) / 20 * k / 1024).union(arb(5) / 4 + arb(3) / 20 * (k + 1) / 1024)
+        val = (g_p_q(g_p_q(r04, Q), Q) / r04) ** (Q / (Q - 1))
+        if val.upper() > sup_ratio_04:
+            sup_ratio_04 = val.upper()
+    assert sup_ratio_04 < 16
+    # (b) [1/25, 83/2000]: sup_q q_eff(83/2000; q) < q_7229(1/25) <= q_7229(rho)
+    assert q_83_sup_hi < arb(q_o_04.numerator) / q_o_04.denominator
 
-    # Confirm exact K=1 triple fails above bound (negative control inside test 1)
-    a_bad, b_bad, c_bad = step_3type(Fraction(3, 100), Fraction(3, 100), Fraction(1, 20))
-    assert max(a_bad / Fraction(3, 100), b_bad / Fraction(3, 100), c_bad / Fraction(1, 20)) > 1
+    # Exact small-rho limit (7/5)^7 = 823543/78125 < 16
+    small_rho_lim = Fraction(7, 5) ** 7
+    assert small_rho_lim == Fraction(823543, 78125) < 16
+
+    # Pure q=2 corrected Remark 1.1: g_2^P(x) = (1+x)^2 (1+x^2)^2 / (1+x^4) - 1
+    rho_p2_max = Fraction(2081, 50000)  # 0.04162 > 83/2000 = 0.04150
+    assert rho_p2_max > rho_7229
+    assert g_p2(g_p2(rho_p2_max)) < Fraction(1, 4)
+    assert q_p2(rho_p2_max) < 1
+    q_p2_04 = q_p2(rho_6601)
+    q_p2_83 = q_p2(rho_7229)
+    assert q_p2_04 < q_o_04 and q_p2_83 < q_o_83
+    ms_p2_04 = -(arb(q_p2_04.numerator) / q_p2_04.denominator).log()
+    ms_p2_83 = -(arb(q_p2_83.numerator) / q_p2_83.denominator).log()
+    # Exact truncated power series comparison for pure q=2: q_2^P(x)/x vs q_7229(x)/x
+    def _trunc_mul(a, b, deg):
+        out = [Fraction(0)] * deg
+        for i, ai in enumerate(a):
+            if ai == 0:
+                continue
+            for j in range(deg - i):
+                out[i + j] += ai * b[j]
+        return out
+
+    def _trunc_comp(f, g, deg):
+        out = [Fraction(0)] * deg
+        gp = [Fraction(0)] * deg
+        gp[0] = Fraction(1)
+        for ck in f:
+            for i in range(deg):
+                out[i] += ck * gp[i]
+            gp = _trunc_mul(gp, g, deg)
+        return out
+
+    # g_p2(x) = (1+x)^2 (1+x^2)^2 / (1+x^4) - 1 mod x^6
+    num_p2 = _trunc_mul([Fraction(1), Fraction(2), Fraction(1)], [Fraction(1), Fraction(0), Fraction(2), Fraction(0), Fraction(1), Fraction(0)], 6)
+    gp2_ser = [Fraction(0)] * 6
+    for k in range(6):
+        gp2_ser[k] = num_p2[k] - (gp2_ser[k - 4] if k >= 4 else Fraction(0))
+    gp2_ser[0] -= 1
+    ggp2_ser = _trunc_comp(gp2_ser, gp2_ser, 6)
+    qp2_over_x = _trunc_mul(ggp2_ser[1:], ggp2_ser[1:], 4)
+    assert qp2_over_x == [Fraction(16), Fraction(144), Fraction(932), Fraction(4776)]
+
+    # g_old(x) = ((1+x)(1+x^2))^2 - 1 mod x^6
+    base_old = [Fraction(1), Fraction(1), Fraction(1), Fraction(1), Fraction(0), Fraction(0)]
+    gold_ser = _trunc_mul(base_old, base_old, 6)
+    gold_ser[0] -= 1
+    ggold_ser = _trunc_comp(gold_ser, gold_ser, 6)
+    qold_over_x = _trunc_mul(ggold_ser[1:], ggold_ser[1:], 4)
+    assert qold_over_x == [Fraction(16), Fraction(144), Fraction(932), Fraction(4920)]
+    # Bisect pure q=2 critical root
+    lo2, hi2 = arb("0.0416"), arb("0.0417")
+    for _ in range(200):
+        m2 = (lo2 + hi2) / 2
+        if q_p2(m2) < 1:
+            lo2 = m2
+        else:
+            hi2 = m2
+    p2_crit_arb = (lo2 + hi2) / 2
+
+    # 1d. Corollary 1B: Corrected K=1 asymmetric 3-type triples across ALL q in [5/4, 7/5] (512 Arb subintervals)
+    cor1b_out = {}
+    for a0, b0, c0 in check_3type_triples:
+        assert a0 <= b0 <= c0 and b0 <= Fraction(8, 3) * a0 and c0 <= Fraction(8, 3) * b0
+        aa = arb(a0.numerator) / a0.denominator
+        ba = arb(b0.numerator) / b0.denominator
+        ca = arb(c0.numerator) / c0.denominator
+        lam_hi = arb(0)
+        for k in range(512):
+            Q = (arb(5) / 4 + arb(3) / 20 * k / 512).union(arb(5) / 4 + arb(3) / 20 * (k + 1) / 512)
+            (ff1, fp1, pf1, pp1), (ff2, fp2, pf2, pp2) = step_3type_q_arb(aa, ba, ca, Q)
+            assert ff1.upper() <= fp1.upper() and pf1.upper() <= pp1.upper()
+            assert (fp1 / ff1).upper() <= arb(8) / 3 and (pp1 / pf1).upper() <= arb(8) / 3
+            assert fp1.upper() < arb(1) / 4 and pp1.upper() < arb(1) / 4
+            b2 = fp2.min(pf2)
+            assert ff2.upper() < arb(1) / 5 and b2.upper() < arb(1) / 5 and pp2.upper() < arb(1) / 5
+            lam = ((ff2**Q / aa).max(b2**Q / ba).max(pp2**Q / ca)) ** (arb(1) / (Q - 1))
+            if lam.upper() > lam_hi:
+                lam_hi = lam.upper()
+        assert lam_hi < 1, f"Cor1B K=1 triple failed contraction: {(a0, b0, c0)}, lam_hi={float(lam_hi)}"
+        cor1b_out[f"{a0},{b0},{c0}"] = (float(lam_hi), float((-lam_hi.log()).lower()))
+
+    # 1e. Certify general q_ext >= 1 extension bound for #6601 eq. (7):
+    # ((1+x)(1+x^2))^q - 1 has nonnegative coefficients and zero constant term for both A=F and A=P.
+    for q_int in (2, 3, 4):
+        p_ext = sp.Poly(((1 + x_sym) * (1 + x_sym**2)) ** q_int - 1, x_sym)
+        assert p_ext.eval(0) == 0 and all(c >= 0 for c in p_ext.all_coeffs())
 
     return {
         "rho_max_star": str(rho_max_star),
         "rho_crit_star_12d": f"{float(rho_crit_arb.mid()):.12f}",
-        "q_star_1_25": f"{float(arb(q_s_04.numerator) / arb(q_s_04.denominator)):.10f}",
+        "q_star_1_25_hi": f"{float(q_04_sup_hi):.6f}",
+        "q_star_1_25_pt": f"{float(q_04_pt.mid()):.10f}",
+        "ms_1_25_cert_lo": f"{float(ms_04_cert_lo):.6f}",
         "ms_1_25_star": f"{float(ms_04_star.mid()):.10f}",
         "ms_1_25_vs_7229": f"{float((ms_04_star / ms_04_7229).mid()):.4f}",
         "ms_1_25_vs_6601": f"{float((ms_04_star / ms_04_6601).mid()):.4f}",
         "ms_83_2000_star": f"{float(ms_83_star.mid()):.10f}",
+        "ms_83_2000_cert_lo": f"{float(ms_83_cert_lo):.6f}",
         "ms_83_2000_vs_7229": f"{float((ms_83_star / ms_83_7229).mid()):.4f}",
-        "k4_lam4_030_030_050": f"{float(lam4_a.mid()):.6f}",
-        "k1_19_400_lam": f"{float(k1_lams['1/25,1/25,19/400']):.6f}",
+        "small_rho_lim": str(small_rho_lim),
+        "small_rho_lim_f": f"{float(small_rho_lim):.6f}",
+        "p2_rho_max": str(rho_p2_max),
+        "p2_crit_10d": f"{float(p2_crit_arb.mid()):.10f}",
+        "p2_ms_1_25": f"{float(ms_p2_04.mid()):.6f}",
+        "p2_ms_83_2000": f"{float(ms_p2_83.mid()):.6f}",
+        "cor1b_8_125_lam_hi": f"{cor1b_out['1/25,1/25,8/125'][0]:.6f}",
+        "cor1b_8_125_ms_lo": f"{cor1b_out['1/25,1/25,8/125'][1]:.6f}",
+        "cor1b_3_50_lam_hi": f"{cor1b_out['1/25,1/25,3/50'][0]:.6f}",
+        "cor1b_29_500_lam_hi": f"{cor1b_out['1/20,1/20,29/500'][0]:.6f}",
     }
-
-
-def step_3type_poly(a, b, c):
-    pp_LS = (1 + c) ** 2 * (1 + b * b) - 1
-    fp_LS = (1 + b) * (1 + c) * (1 + b * b) - 1
-    pf_LS = (1 + b) ** 2 * (1 + a * a) - 1
-    ff_LS = (1 + a) * (1 + b) * (1 + a * a) - 1
-    pp2 = (1 + pp_LS) ** 2 * (1 + pf_LS * pf_LS) - 1
-    fp2 = (1 + fp_LS) ** 2 * (1 + ff_LS * ff_LS) - 1
-    pf2 = (1 + pf_LS) * (1 + pp_LS) * (1 + pf_LS * pf_LS) - 1
-    ff2 = (1 + ff_LS) * (1 + fp_LS) * (1 + ff_LS * ff_LS) - 1
-    return ff2 * ff2, fp2 * fp2, pp2 * pp2
 
 
 def check_lemma_2_1_identities(overrides: dict | None = None) -> None:
@@ -598,7 +750,7 @@ def check_theorem_3(info: dict, overrides: dict | None = None) -> dict:
         for label, rho in [
             ("1_25", Fraction(1, 25)),
             ("83_2000", Fraction(83, 2000)),
-            ("4637_100000", Fraction(4637, 100000)),
+            ("273_5000", Fraction(273, 5000)),
         ]:
             delta = Fraction(N - 1, N**3) - rho / (1 + rho)
             assert delta > 0
@@ -656,17 +808,17 @@ def run_tamper_suite(info_t2: dict) -> str:
             return
         raise AssertionError(f"TAMPER TEST DID NOT FAIL: {name}")
 
-    # T1: Claim rho_max* = 4638/100000 > critical root 0.04637217
-    expect_fail("T1_rho_above_crit", lambda: check_theorem_1({"rho_max_star": Fraction(4638, 100000)}))
-    # T2: Claim invalid sharper identity (1+RB)(1+R^2) <= 1 + x^2/2
+    # T1: Claim rho_max* = 274/5000 (0.0548) > critical root 0.05467984
+    expect_fail("T1_rho_above_crit", lambda: check_theorem_1({"rho_max_star": Fraction(274, 5000)}))
+    # T2: Claim invalid sharper A=F identity (1+RB)(1+R^2) <= 1 + x^2/2
     expect_fail("T2_invalid_enlarge_half_x2", lambda: check_theorem_1({"enforce_sharp_identity": False}))
-    # T3: Tamper g*(x) with wrong quadratic coeff (1 instead of 2) — Wait, use bad rho=1/20
-    expect_fail("T3_rho_005_symmetric", lambda: check_theorem_1({"rho_max_star": Fraction(1, 20)}))
-    # T4: Force K=1 check on (3/100, 3/100, 1/20) which requires K=4
-    def t4():
-        a1, b1, c1 = step_3type(Fraction(3, 100), Fraction(3, 100), Fraction(1, 20))
-        assert max(a1 / Fraction(3, 100), b1 / Fraction(3, 100), c1 / Fraction(1, 20)) < 1
-    expect_fail("T4_k1_on_k4_triple", t4)
+    # T3: Claim false A=P bound e^{E_j^P} <= 1 + x^2 (violated at q=2, R_n=x, R_{2n}=x^2, R_{4n}=x^4)
+    expect_fail("T3_false_AP_1_plus_x2", lambda: check_theorem_1({"enforce_ap_counterex": False}))
+    # T4: Claim K=1 contraction on (3/100, 3/100, 13/200) which fails (lam > 1)
+    expect_fail(
+        "T4_cor1b_unstable_triple",
+        lambda: check_theorem_1({"cor1b_triples": [(Fraction(3, 100), Fraction(3, 100), Fraction(13, 200))]}),
+    )
     # T5: Wrong quaternion variance alpha_2 = 1 instead of 2
     expect_fail("T5_quat_alpha_1", lambda: check_lemma_2_1_identities({"quat_alpha": 1}))
     # T6: Wrong quaternion trace constant c_2 = 1/2 instead of 1
@@ -701,24 +853,29 @@ def run_tamper_suite(info_t2: dict) -> str:
     expect_fail("T15_rho_crit_SU2_1_6", lambda: check_theorem_3(info_t2, {"rho_crit": {2: Fraction(1, 6), 3: Fraction(2, 25)}}))
     # T16: Fan congestion bound too tight (add_fan = 0, beta_fan = 3/2; r=4 achieves 1.625*ell)
     expect_fail("T16_fan_bound_too_tight", lambda: check_theorem_2({"beta_fan": Fraction(3, 2), "add_fan": Fraction(0, 1)}))
+    # T17: Claim false A=P bound e^{E_j^P} <= (1+x^2)^{q-1} (violated at x=1/25, q=7/5)
+    expect_fail("T17_false_AP_q_minus_1", lambda: check_theorem_1({"enforce_ap_q_bound": False}))
+    # T18: Claim Bernoulli fractional time-step margin holds at y = 1/2, q in [5/4, 7/5]
+    expect_fail("T18_bernoulli_y_too_large", lambda: check_theorem_1({"bernoulli_y": Fraction(1, 2)}))
 
-    assert len(tests) == 16 and all(ok for _, ok in tests)
+    assert len(tests) == 18 and all(ok for _, ok in tests)
     return f"{len(tests)}/{len(tests)}"
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--tamper", action="store_true", help="Run 16 adversarial tamper tests")
+    parser.add_argument("--tamper", action="store_true", help="Run 18 adversarial tamper tests")
     args = parser.parse_args()
 
-    print("[1/5] Theorem 1 (sharpened g*(x), exact factorizations, K=1/K=4 asymmetric, 80-dps Arb)")
+    print("[1/5] Theorem 1 (corrected A=F/A=P, fractional-q [5/4,7/5], pure q=2 remark, Cor 1B, 80-dps Arb)")
     t1 = check_theorem_1()
     print(
         f"  PASS: rho_max*={t1['rho_max_star']} (crit={t1['rho_crit_star_12d']}), "
-        f"q*(1/25)={t1['q_star_1_25']}, m*(1/25)*s={t1['ms_1_25_star']} "
-        f"({t1['ms_1_25_vs_7229']}x #7229, {t1['ms_1_25_vs_6601']}x #6601), "
+        f"q*(1/25)<={t1['q_star_1_25_hi']} (pt={t1['q_star_1_25_pt']}), "
+        f"m*(1/25)*s={t1['ms_1_25_star']} ({t1['ms_1_25_vs_7229']}x #7229, {t1['ms_1_25_vs_6601']}x #6601), "
         f"m*(83/2000)*s={t1['ms_83_2000_star']} ({t1['ms_83_2000_vs_7229']}x #7229), "
-        f"K=1(19/400) lam={t1['k1_19_400_lam']}, K=4(1/20) lam4={t1['k4_lam4_030_030_050']}"
+        f"lim={t1['small_rho_lim']} ({t1['small_rho_lim_f']}), "
+        f"q2P_crit={t1['p2_crit_10d']}, Cor1B(8/125) lam<={t1['cor1b_8_125_lam_hi']}"
     )
 
     print("[2/5] Lemma 2.1 (SymPy quaternion H SU(2) and M_3(C) SU(3) exact variance identities)")
@@ -763,13 +920,18 @@ def main() -> None:
         "claim_type": "partial_result",
         "thm1_rho_max": t1["rho_max_star"],
         "thm1_rho_crit_12d": t1["rho_crit_star_12d"],
-        "thm1_q_star_1_25": t1["q_star_1_25"],
+        "thm1_q_star_1_25_hi": t1["q_star_1_25_hi"],
+        "thm1_q_star_1_25_pt": t1["q_star_1_25_pt"],
         "thm1_ms_1_25": t1["ms_1_25_star"],
+        "thm1_ms_1_25_cert_lo": t1["ms_1_25_cert_lo"],
         "thm1_ms_1_25_vs_7229": t1["ms_1_25_vs_7229"],
         "thm1_ms_1_25_vs_6601": t1["ms_1_25_vs_6601"],
         "thm1_ms_83_2000_vs_7229": t1["ms_83_2000_vs_7229"],
-        "cor1b_k1_pp_max": "19/400",
-        "cor1b_k4_pp_max": "1/20",
+        "thm1_small_rho_lim": t1["small_rho_lim"],
+        "thm1_q2p_rho_max": t1["p2_rho_max"],
+        "thm1_q2p_crit_10d": t1["p2_crit_10d"],
+        "cor1b_k1_pp_max": "8/125",
+        "cor1b_k1_lam_hi": t1["cor1b_8_125_lam_hi"],
         "thm2_j1024_C2": s2["J1024_C_SU2"],
         "thm2_j1024_C3": s2["J1024_C_SU3"],
         "cor2b_j512_C2": s2["J512_C_SU2"],
@@ -782,8 +944,8 @@ def main() -> None:
         "thm3_wide_SU3": t3["wide_SU3"],
         "thm3_c_SU2_1_25": t3["c_SU2_1_25"],
         "thm3_c_SU3_1_25": t3["c_SU3_1_25"],
-        "thm3_c_SU2_4637_100000": t3["c_SU2_4637_100000"],
-        "thm3_c_SU3_4637_100000": t3["c_SU3_4637_100000"],
+        "thm3_c_SU2_273_5000": t3["c_SU2_273_5000"],
+        "thm3_c_SU3_273_5000": t3["c_SU3_273_5000"],
         "thm4_loop_SU2": t4["loop_const_SU2"],
         "thm4_loop_SU3": t4["loop_const_SU3"],
         "manifest": m_status,

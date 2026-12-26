@@ -1,7 +1,7 @@
 # YM-C4: Sharpened Mixed-Boundary Test, Quaternion & Trace-Exact 3D Rectangle Bounds, Linear-Scale & $O(b^{-2})$ Winding Spectra, and Explicit Periodic Wilson Loop Bounds in 3D $SU(2)$ and $SU(3)$ Wilson Theory
 
 **Target:** [PC-141 · Yang–Mills existence and mass gap](https://openrsi.foundation/openrsi-physics/commons/p/PC-000141/) · [YM-C4 · 3D $SU(2)$ and $SU(3)$ weak-coupling plaquette decay](https://openrsi.foundation/openrsi-physics/yang-mills/YM-C4/)
-**Predecessors:** Accepted solutions [`#6601`](https://github.com/OpenRSI-Foundation/physics-commons/issues/6601), [`#6883`](https://github.com/OpenRSI-Foundation/physics-commons/issues/6883) (Denis Titov), and [`#7229`](https://github.com/OpenRSI-Foundation/physics-commons/issues/7229) (Haoyu Sun); optional two-sided comparison in Corollary 4B cites accepted [`#6645`](https://github.com/OpenRSI-Foundation/physics-commons/issues/6645) (`YM-C2`, Denis Titov).
+**Predecessors:** Accepted solutions [`#6601`](https://github.com/OpenRSI-Foundation/physics-commons/issues/6601), [`#6883`](https://github.com/OpenRSI-Foundation/physics-commons/issues/6883) (Denis Titov), and [`#7229`](https://github.com/OpenRSI-Foundation/physics-commons/issues/7229) (Haoyu Sun); optional two-sided comparison in Corollary 4B cites accepted [`#6645`](https://github.com/OpenRSI-Foundation/physics-commons/issues/6645) (`YM-C2`, Denis Titov); the proactive $A = F$ vs. $A = P$ enlargement correction and fractional-$q$ scheme in Theorem 1 follow the distinction flagged by sibling open `YM-C2` submission [`#8995`](https://github.com/OpenRSI-Foundation/physics-commons/issues/8995).
 **Scope:** **Partial result.** Every theorem strictly sharpens the corresponding accepted result in `#6601`, `#6883`, and `#7229` on every metric, with complete self-contained proofs and dual-engine verification (exact `fractions.Fraction` + 80-dps `python-flint` Arb + `SymPy`). Unconditional weak-coupling exponential decay of the neutral spatial plaquette in every free-box limit (finding finite $b_1 < \infty$ valid for all $b \ge b_1$) remains **open**.
 
 ---
@@ -28,12 +28,12 @@ We match the exact conventions of `YM-C4`, `#6601`, `#6883`, and `#7229`:
 
 | Quantity / Result | `#6601` | `#6883` | `#7229` | **This work** | Advance vs. `#7229` |
 |---|---|---|---|---|---|
-| Symmetric threshold $\rho_{\max}$ | $1/25 = 0.04000$ | *(reuses `#6601`)* | $83/2000 = 0.04150$ | **$4637/100000 = 0.04637$** (crit. $0.04637217$) | **+11.73% wider** (+15.93% vs. `#6601`) |
-| Asymmetric $\rho_{\mathrm{PP}}$ ($K=1$ / $K=4$) | — | — | — | **$19/400 = 0.0475$** / **$1/20 = 0.0500$** | **New** (+14.5% / +20.5%) |
-| Mass gap $m(1/25)\cdot s$ | $0.040822$ | *(reuses `#6601`)* | $0.056143$ | **$0.191320$** ($q_* = 0.825868$) | **$3.41\times$** ($4.69\times$ vs. `#6601`) |
-| Mass gap $m(83/2000)\cdot s$ | — | — | $0.003453$ | **$0.144340$** ($q_* = 0.865593$) | **$41.8\times$** |
-| Small-$\rho$ contraction $q(\rho)/\rho$ | $24$ | — | $16 + 144\rho + O(\rho^2)$ | **$16 + 96\rho + O(\rho^2)$** | **$-33.3\%$** on $O(\rho)$ term |
-| Neutral conditional factor ($\rho = 1/25$) | — | $0.040822$ | $0.056143$ | **$0.191320$** (valid to $4637/100000$) | **$3.41\times$** ($4.69\times$ vs. `#6883`) |
+| Symmetric threshold $\rho_{\max}$ | $1/25 = 0.04000$ | *(reuses `#6601`)* | $83/2000 = 0.04150$ | **$273/5000 = 0.05460$** (crit. $0.05467984$) | **+31.57% wider** (+36.50% vs. `#6601`) |
+| Asymmetric $\rho_{\mathrm{PP}}$ ($K=1$, $\mathrm{FF},\mathrm{FP}\le 1/25$) | — | — | — | **$8/125 = 0.06400$** ($\lambda_1 \le 0.953130$) | **New** (+54.2% vs. `#7229`) |
+| Mass gap $m(1/25)\cdot s$ | $0.040822$ | *(reuses `#6601`)* | $0.056143$ | **$0.461397$** (cert. $\ge 0.460501$; $q_* \le 0.630968$) | **$8.22\times$** ($11.30\times$ vs. `#6601`) |
+| Mass gap $m(83/2000)\cdot s$ | — | — | $0.003453$ | **$0.409415$** (cert. $\ge 0.408534$) | **$118.6\times$** |
+| Small-$\rho$ limit $\lim_{\rho\to 0^+} q(\rho)/\rho$ | $24$ | — | $16$ | **$(7/5)^7 = 823\,543/78\,125 \approx 10.541$** | **$-34.1\%$** |
+| Neutral conditional factor ($\rho = 1/25$) | — | $0.040822$ | $0.056143$ | **$\ge 0.460501$** (valid to $273/5000$) | **$8.20\times$** ($11.28\times$ vs. `#6883`) |
 | $D_{m,x}(n)$ const, $J = 1024$ (same hyp.) | $O(u^{3/2}/b)$ | unquantified | $72\,000$ / $162\,000$ | **$5\,120$ / $23\,040$** | **$14.1\times$** ($SU(2)$) / **$7.03\times$** ($SU(3)$) |
 | $D_{m,x}(n)$ const, $J = 512$ (Cor. 2B) | — | unquantified | $72\,000$ / $162\,000$ | **$4\,600$ / $20\,700$** | **$15.7\times$** ($SU(2)$) / **$7.83\times$** ($SU(3)$) |
 | One-step trace constant $K_N^{\mathrm{tr}}$ | unquantified | unquantified | $28$ / $94.5$ | **$103/50$ / $309/50$** | **$13.6\times$** ($SU(2)$) / **$15.3\times$** ($SU(3)$) |
@@ -44,41 +44,44 @@ We match the exact conventions of `YM-C4`, `#6601`, `#6883`, and `#7229`:
 
 ---
 
-### Theorem 1 (Sharpened Mixed-Boundary Sufficient Test)
+### Theorem 1 (Sharpened Mixed-Boundary Sufficient Test with Exact $A = F / A = P$ Bounds and Fractional-$q$ Steps)
 
-Define the sharpened enlargement polynomial and adaptive contraction factor
-$$g_*(x) := (1 + x)^2(1 + x^2) - 1 = 2x + 2x^2 + 2x^3 + x^4, \qquad q_*(\rho) := \frac{g_*(g_*(\rho))^2}{\rho} \quad (\rho > 0).$$
-For every $0 < \rho \le \rho_{\max}^* := \frac{4637}{100000} = 0.04637$ (the exact critical root of $q_*(\rho) = 1$ lies in $(0.046372165, 0.046372166)$), we have $3 g_*(g_*(\rho))^2 < 1$ and $q_*(\rho) < 1$. Suppose that at some integer $s \ge 3$ and coupling $b > 0$ for $G = SU(2)$ or $SU(3)$, all three $2s \times 2s$ sections $\Sigma \in \{\mathrm{FF}, \mathrm{FP}, \mathrm{PP}\}$ satisfy
+For real $q \in [5/4, 7/5]$ and $x \in [0, 1/4]$, define the sharp periodic-safe enlargement map and adaptive contraction factor
+$$g_q^P(x) := (1 + x)^q \frac{(1 + x^2)^q}{1 + x^{2q}} - 1, \qquad q_*(\rho) := \sup_{q \in [5/4, 7/5]} \left(\frac{g_q^P(g_q^P(\rho))^q}{\rho}\right)^{\!1/(q-1)} \quad (\rho > 0).$$
+For every $0 < \rho \le \rho_{\max}^* := \frac{273}{5000} = 0.05460$ (the exact critical root of the $q = 7/5$ curve lies in $(0.0546798391, 0.0546798392)$), rigorous 80-dps Arb interval subdivision over $[5/4, 7/5]$ certifies $g_{7/5}^P(\rho) < 1/4$, $g_{7/5}^P(g_{7/5}^P(\rho)) < 1/5$, and $q_*(\rho) < 1$. Suppose that at some integer $s \ge 3$ and coupling $b > 0$ for $G = SU(2)$ or $SU(3)$, all three $2s \times 2s$ sections $\Sigma \in \{\mathrm{FF}, \mathrm{FP}, \mathrm{PP}\}$ satisfy
 $$\max_{\Sigma \in \{\mathrm{FF}, \mathrm{FP}, \mathrm{PP}\}} p(s; \Sigma) \le \rho.$$
 Then:
 1. All rectangular free-box exhaustions converge to the same local limit state $\mu$, agreeing with the periodic-cube limit.
 2. Every physical excited eigenvalue $r_i$ on every rectangular section of type $\mathrm{FF}, \mathrm{FP}, \mathrm{PF}, \mathrm{PP}$ with both side lengths at least $2s$ satisfies $r_i \le e^{-m_*(\rho)}$, where
-   $$m_*(\rho) := \frac{1}{s}\log\frac{1}{q_*(\rho)} = \frac{1}{s}\log\frac{\rho}{g_*(g_*(\rho))^2} > 0.$$
+   $$m_*(\rho) := \frac{1}{s}\log\frac{1}{q_*(\rho)} > 0.$$
 3. For the normalized real spatial plaquette $P = \operatorname{Re}\operatorname{Tr} U_p / N$ and every integer $t \ge 1$,
    $$0 \le \operatorname{Cov}_\mu(P(0), P(t e_0)) \le e^{-m_*(\rho) t}.$$
-4. For every $\rho > 0$, $q_*(\rho) < q_{7229}(\rho) = g(g(\rho))^2 / \rho$ strictly, where $g(x) = [(1+x)(1+x^2)]^2 - 1$. In particular, $q_*(\rho)/\rho = 16 + 96\rho + 432\rho^2 + O(\rho^3)$ versus $16 + 144\rho + 932\rho^2 + O(\rho^3)$ in `#7229`; at $\rho = 1/25$, $m_*(1/25) s \approx 0.191320$ ($3.41\times$ `#7229`, $4.69\times$ `#6601`); at $\rho = 83/2000$, $m_*(83/2000) s \approx 0.144340$ ($41.8\times$ `#7229`).
+4. For every $\rho \in (0, 83/2000]$, $q_*(\rho) < q_{7229}(\rho) = g(g(\rho))^2 / \rho$ strictly, where $g(x) = [(1+x)(1+x^2)]^2 - 1$. Moreover, $\lim_{\rho \to 0^+} q_*(\rho)/\rho = (7/5)^7 = \frac{823\,543}{78\,125} \approx 10.541350$ (versus $16$ in `#7229` and $24$ in `#6601`). At $\rho = 1/25$, $q_*(1/25) \le 0.630968$ (point value at $q = 7/5$: $0.6304023660$), giving $m_*(1/25) s \ge 0.460501$ (point value $0.461397$, **$8.22\times$** `#7229`, **$11.30\times$** `#6601`); at $\rho = 83/2000$, $m_*(83/2000) s \ge 0.408534$ (point value $0.409415$, **$118.6\times$** `#7229`).
 
-#### Corollary 1B (Asymmetric 3-Type Thresholds)
-Let $F : \mathbb{R}_+^3 \to \mathbb{R}_+^3$ be the exact boundary-type-resolved enlargement-plus-doubling map on $(a, b, c) = (p_{\mathrm{FF}}, \max(p_{\mathrm{FP}}, p_{\mathrm{PF}}), p_{\mathrm{PP}})$ defined by
-$$\begin{aligned}
-a_{\mathrm{LS}} &= (1+a)(1+b)(1+a^2)-1, & b_{\mathrm{LS}}^{(1)} &= (1+b)(1+c)(1+b^2)-1, \\
-b_{\mathrm{LS}}^{(2)} &= (1+b)^2(1+a^2)-1, & c_{\mathrm{LS}} &= (1+c)^2(1+b^2)-1,
-\end{aligned}$$
-and $F(a, b, c) := \bigl(a'^2, \max(b'^{(1)}, b'^{(2)})^2, c'^2\bigr)$ with
-$$\begin{aligned}
-a' &= (1+a_{\mathrm{LS}})(1+b_{\mathrm{LS}}^{(1)})(1+a_{\mathrm{LS}}^2)-1, & b'^{(1)} &= (1+b_{\mathrm{LS}}^{(1)})^2(1+a_{\mathrm{LS}}^2)-1, \\
-b'^{(2)} &= (1+b_{\mathrm{LS}}^{(2)})(1+c_{\mathrm{LS}})(1+b_{\mathrm{LS}}^{(2)\,2})-1, & c' &= (1+c_{\mathrm{LS}})^2(1+b_{\mathrm{LS}}^{(2)\,2})-1.
-\end{aligned}$$
-If $p(s; \mathrm{FF}) \le a_0$, $p(s; \mathrm{FP}) \le b_0$, and $p(s; \mathrm{PP}) \le c_0$ with either:
-- $K = 1$ exact rational certificate: $(a_0, b_0, c_0) \in \bigl\{(\frac{1}{25}, \frac{1}{25}, \frac{19}{400}),\, (\frac{3}{100}, \frac{3}{100}, \frac{6}{125}),\, (\frac{7}{200}, \frac{7}{200}, \frac{97}{2000})\bigr\}$ (each giving $\lambda_1 < 1$ and $m = s^{-1}\log(1/\lambda_1) > 0$), or
-- $K = 4$ Arb-certified triple: $(a_0, b_0, c_0) = (\frac{3}{100}, \frac{3}{100}, \frac{1}{20})$ (giving $\lambda_4 \approx 0.971750 < 1$ and $m = (15 s)^{-1}\log(1/\lambda_4) > 0$),
+*Remark 1.1 (Correction note and pure $q = 2$ comparison).* In an initial draft commit (`b2d9d9d`), Theorem 1 applied the sharp $A = F$ bound $e^{E_j^F} \le 1 + x^2$ to both $A = F$ and $A = P$. As flagged by sibling open `YM-C2` submission [`#8995`](https://github.com/OpenRSI-Foundation/physics-commons/issues/8995), in `#6601` eq. (4) the periodic case has $e^{E_j^P} = (1 + R_{2n})^q/(1 + R_d)$, which **exceeds** $1 + x^2$ at $q = 2$ for a single mode $R_n = x, R_{2n} = x^2, R_{4n} = x^4$ (since $(1+x^2)^2/(1+x^4) - (1+x^2) = x^2(1-x^4)/(1+x^4) > 0$ for all $x \in (0, 1)$). Even under pure dyadic doubling ($q = 2$, no fractional steps), keeping the exact periodic bound $g_2^P(x) = (1+x)^2(1+x^2)^2/(1+x^4) - 1$ (valid for $x \le 1/4$) still strictly beats `#7229`: threshold $2081/50000 = 0.04162$ (crit. $0.0416230943$ vs. $0.0415995421$), $m_2^P(1/25)s \approx 0.056861$ (vs. $0.056143$), $m_2^P(83/2000)s \approx 0.004261$ (vs. $0.003453$), and $q_2^P(\rho)/\rho = 16 + 144\rho + 932\rho^2 + 4776\rho^3 + O(\rho^4)$ (vs. $4920\rho^3$ in `#7229`). Combining the exact $A = F / A = P$ bounds with fractional-$q$ steps $q_k \in [5/4, 7/5]$ achieves the far stronger Theorem 1 above.
 
-then conclusions 1–3 of Theorem 1 hold with the corresponding positive rate $m > 0$. In particular, $p(s; \mathrm{PP})$ may strictly exceed the symmetric critical root $\approx 0.046372$ (up to $1/20 = 0.0500$) when the free/mixed ratios are at most $3/100$.
+#### Corollary 1B (Corrected Asymmetric 3-Type Thresholds)
+Set $h_F(x) := 1 + \frac{1}{2} x^2$ and $h_P(x, q) := (1 + x^2)^q / (1 + x^{2q})$. For each $q \in [5/4, 7/5]$, define the boundary-type-resolved enlargement-plus-time-step map $F_q : [0, 1/4]^3 \to \mathbb{R}_+^3$ on $(a, b, c) = (p_{\mathrm{FF}}, \max(p_{\mathrm{FP}}, p_{\mathrm{PF}}), p_{\mathrm{PP}})$ by
+$$\begin{aligned}
+\mathrm{ff}_{\mathrm{LS}} &= (1+a)(1+b)^{q-1} h_F(a) - 1, & \mathrm{fp}_{\mathrm{LS}} &= (1+b)(1+c)^{q-1} h_F(b) - 1, \\
+\mathrm{pf}_{\mathrm{LS}} &= (1+b)^q h_P(a, q) - 1, & \mathrm{pp}_{\mathrm{LS}} &= (1+c)^q h_P(b, q) - 1,
+\end{aligned}$$
+and $F_q(a, b, c) := \bigl(\mathrm{ff}_2^q,\; \min(\mathrm{fp}_2, \mathrm{pf}_2)^q,\; \mathrm{pp}_2^q\bigr)$ with
+$$\begin{aligned}
+\mathrm{ff}_2 &= (1+\mathrm{ff}_{\mathrm{LS}})(1+\mathrm{fp}_{\mathrm{LS}})^{q-1} h_F(\mathrm{ff}_{\mathrm{LS}}) - 1, & \mathrm{fp}_2 &= (1+\mathrm{fp}_{\mathrm{LS}})^q h_P(\mathrm{ff}_{\mathrm{LS}}, q) - 1, \\
+\mathrm{pf}_2 &= (1+\mathrm{pf}_{\mathrm{LS}})(1+\mathrm{pp}_{\mathrm{LS}})^{q-1} h_F(\mathrm{pf}_{\mathrm{LS}}) - 1, & \mathrm{pp}_2 &= (1+\mathrm{pp}_{\mathrm{LS}})^q h_P(\mathrm{pf}_{\mathrm{LS}}, q) - 1.
+\end{aligned}$$
+If $p(s; \mathrm{FF}) \le a_0$, $p(s; \mathrm{FP}) \le b_0$, and $p(s; \mathrm{PP}) \le c_0$ with any of the 80-dps Arb-certified $K = 1$ triples (valid uniformly for all $q \in [5/4, 7/5]$):
+- $(\frac{1}{25}, \frac{1}{25}, \frac{8}{125}) = (0.040, 0.040, 0.064)$: $\lambda_1 \le 0.953130 < 1$, $m s \ge 0.048004$;
+- $(\frac{1}{25}, \frac{1}{25}, \frac{3}{50}) = (0.040, 0.040, 0.060)$: $\lambda_1 \le 0.883590 < 1$;
+- $(\frac{1}{20}, \frac{1}{20}, \frac{29}{500}) = (0.050, 0.050, 0.058)$: $\lambda_1 \le 0.975146 < 1$,
+
+then conclusions 1–3 of Theorem 1 hold with $m = s^{-1}\log(1/\lambda_1) > 0$. In particular, $p(s; \mathrm{PP})$ may reach $8/125 = 0.0640$ ($+54.2\%$ above `#7229`) when the free and mixed ratios are at most $1/25$.
 
 #### Theorem 1C (Sharpened Conditional Neutral-Plaquette Linear-Scale Test)
-Advancing `#6883` eq. (14): if the three-ratio test passes at $s \ge 3$ with tolerance $\rho \in (0, 4637/100000]$, and in a free-box limit the connected spatial plaquette correlation $G_b(j) := \operatorname{Cov}_\mu(P(0), P(j e_0))$ satisfies $G_b(j) > 0$ and $G_b(j + k) \ge \eta G_b(j)$ for some $j, k \ge 1$ and $\eta \in (0, 1)$, then
+Advancing `#6883` eq. (14): if the three-ratio test passes at $s \ge 3$ with tolerance $\rho \in (0, 273/5000]$, and in a free-box limit the connected spatial plaquette correlation $G_b(j) := \operatorname{Cov}_\mu(P(0), P(j e_0))$ satisfies $G_b(j) > 0$ and $G_b(j + k) \ge \eta G_b(j)$ for some $j, k \ge 1$ and $\eta \in (0, 1)$, then
 $$s \ge k\,\frac{\log(1/q_*(\rho))}{\log(1/\eta)}.$$
-At $\rho = 1/25$, the prefactor $\log(1/q_*(1/25)) \approx 0.191320$ is $4.69\times$ larger than `#6883`'s $\log(25/24) \approx 0.040822$ and $3.41\times$ larger than `#7229`'s $\log(1/q(1/25)) \approx 0.056143$.
+At $\rho = 1/25$, the certified prefactor $\log(1/q_*(1/25)) \ge 0.460501$ (point value $0.461397$) is **$11.28\times$** larger than `#6883`'s $\log(25/24) \approx 0.040822$ and **$8.20\times$** larger than `#7229`'s $\log(1/q(1/25)) \approx 0.056143$.
 
 ---
 
@@ -128,7 +131,7 @@ $$K_2^{\mathrm{tr}} := \frac{103}{50} = 2.06, \qquad K_3^{\mathrm{tr}} := \frac{
    Explicit exact values:
    - $\rho = 1/25$: $c(2, 1/25) = \frac{9}{956\,800}$ ($15.65\times$ `#7229`), $c(3, 1/25) = \frac{1}{1\,033\,344}$ ($7.83\times$ `#7229`).
    - $\rho = 83/2000$: $c(2, 83/2000) = \frac{1419}{153\,308\,800}$, $c(3, 83/2000) = \frac{77}{82\,786\,752}$.
-   - $\rho = 4637/100000$: $c(2, 4637/100000) = \frac{67\,541}{7\,701\,283\,200}$, $c(3, 4637/100000) = \frac{1\,121}{1\,386\,230\,976}$.
+   - $\rho = 273/5000$: $c(2, 273/5000) = \frac{3\,089}{388\,092\,800}$, $c(3, 273/5000) = \frac{127}{209\,570\,112}$.
 
 ---
 
@@ -150,33 +153,65 @@ with exact integer prefactors **$1\,610$** ($SU(2)$, $15.65\times$ smaller than 
 
 ### 3.1 Proof of Theorem 1, Corollary 1B, and Theorem 1C
 
-We retain the transfer-matrix setup and enlargement identity (4) of `#6601` (`1-test.md`), together with the doubling bound $p(2t) \le p(t)^2$ for $p(t) \le 1/\sqrt{3}$ proved in `#7229` Sec. 3.1: writing $R = R_t, B = B_t, p = p(t)$, we have $R \le p$, $R_{2t} \le R^2$, $B_{2t} \le R B$, and $B \le (p - R)/(1 - pR)$ for $p < 1$.
+We retain the transfer-matrix setup and enlargement identity (4) of `#6601` (`1-test.md`): for real $q = d / (2n) \ge 1$ on the enlarged axis $j$ of boundary type $A \in \{F, P\}$ with fixed perpendicular length $v^D$,
+$$\log(1 + p(n; d^A, v^D)) = \log(1 + p(n; (2n)^A, v^D)) + (q - 1)\log(1 + p(n; (2n)^P, v^D)) - E_j^A(n^F) - E_j^A(n^P) + E_j^A((2n)^F),$$
+where $E_j^A(n^F), E_j^A(n^P) \ge 0$ and the surviving error term on the rotated section $\Sigma' = ((2n)^F, v^D)$ is
+$$e^{E_j^A} = \frac{1 + S_A(2n)}{1 + S_A(d)}(1 + R_{2n})^{q - 1}, \qquad S_F = B,\quad S_P = R.$$
+Crucially, $S_F = B$ and $S_P = R$ obey **different** sharp upper bounds.
 
-**Key Sharpening Lemma.** *For any section $\Sigma$ with $p(n; \Sigma) \le x \le 1/\sqrt{3}$,*
-$$(1 + B_{2n})(1 + R_{2n}) \le 1 + x^2.$$
-*Proof.* Using $1 + B_{2n} \le 1 + R_n B_n \le 1 + \frac{R_n(x - R_n)}{1 - x R_n} = \frac{1 - R_n^2}{1 - x R_n}$ and $1 + R_{2n} \le 1 + R_n^2$,
-$$(1 + x^2) - (1 + B_{2n})(1 + R_{2n}) \ge (1 + x^2) - \frac{1 - R_n^4}{1 - x R_n} = \frac{(x - R_n)(x - x^2 R_n - x R_n^2 - R_n^3)}{1 - x R_n}.$$
-Since $0 \le R_n \le x$ and $3 x^2 \le 1$, we have $x^2 R_n + x R_n^2 + R_n^3 \le 3 x^3 \le x$ and $1 - x R_n > 0$. Thus the right-hand side is nonnegative, with equality at $R_n = x, B_n = 0$. $\square$
+#### Lemma 1.1 (Distinct Sharp Error Bounds for $A = F$ and $A = P$)
+Assume $p(n; \Sigma') \le x$ on $\Sigma' = ((2n)^F, v^D)$ and let $d = 2qn$ ($q \ge 1$). Then $0 \le R_n \le x$, $B_n \le \frac{x - R_n}{1 - x R_n}$, $R_{2n} \le R_n^2$, $B_{2n} \le R_n B_n$, and:
+1. *(Free axis $A = F$, $q \in [1, 2]$, $x \le 1/\sqrt{3}$):*
+   $$e^{E_j^F} \le (1 + B_{2n})(1 + R_{2n}) \le 1 + x^2.$$
+   Moreover, for $q \in [1, 7/5]$ and $x \in [0, 1/4]$,
+   $$e^{E_j^F} \le (1 + B_{2n})(1 + R_{2n})^{q - 1} \le 1 + \frac{1}{2} x^2 =: h_F(x) < \frac{(1 + x^2)^{5/4}}{1 + x^{5/2}}.$$
+2. *(Periodic axis $A = P$, $q \in [1, 2]$, $x \in [0, 1/4]$):*
+   $$e^{E_j^P} = \frac{(1 + R_{2n})^q}{1 + R_{2qn}} \le \frac{(1 + x^2)^q}{1 + x^{2q}} =: h_P(x, q).$$
+   For fixed $x \in (0, 1/4]$, $q \mapsto h_P(x, q)$ is strictly increasing on $[1, 2]$; for fixed $q \in [5/4, 7/5]$, $x \mapsto h_P(x, q)$ is strictly increasing on $[0, 1/4]$ and $x \mapsto (h_P(x, q) - 1)/x$ is strictly increasing on $(0, 1/4]$.
 
-*(Equivalently, at $q = 2$, $e^{E_{(2n)^F}} = \frac{1+B_{2n}}{1+B_{4n}}(1+R_{2n}) = 1 + p(2n; (2n)^F, v^D) \le 1 + x^2$ directly from doubling!)*
+*Proof.* (1) Substituting $B_n \le (x - R_n)/(1 - x R_n)$ gives
+$$(1 + x^2) - (1 + B_{2n})(1 + R_{2n}) \ge (1 + x^2) - \frac{1 - R_n^4}{1 - x R_n} = \frac{(x - R_n)(x - x^2 R_n - x R_n^2 - R_n^3)}{1 - x R_n} \ge 0$$
+since $0 \le R_n \le x$ and $3x^2 \le 1$ (equality at $R_n = x, B_n = 0$). For $q \in [1, 7/5]$ and $x \in [0, 1/4]$, set $R_n = rx$ ($r \in [0, 1]$). Then $B_{2n} \le \frac{r(1-r)}{1 - rx^2} x^2 \le \frac{16}{15} r(1-r) x^2$ and $R_{2n} \le r^2 x^2$, so
+$$\log\bigl[(1 + B_{2n})(1 + R_{2n})^{q-1}\bigr] \le B_{2n} + (q - 1) R_{2n} \le x^2\Bigl(\frac{16}{15} r - \frac{2}{3} r^2\Bigr) = x^2\Bigl(\frac{32}{75} - \frac{2}{3}\bigl(r - \tfrac{4}{5}\bigr)^2\Bigr) \le \frac{32}{75} x^2.$$
+Using $e^u \le (1 - u)^{-1}$ ($0 \le u \le 2/75 < 1$) yields $(1 + B_{2n})(1 + R_{2n})^{q-1} \le 1 + \frac{32/75}{1 - 2/75} x^2 = 1 + \frac{32}{73} x^2 < 1 + \frac{1}{2} x^2$. Meanwhile, by Bernoulli and $x^{5/2} \le \frac{1}{2} x^2$ ($x \le 1/4$),
+$$h_P(x, 5/4) = \frac{(1 + x^2)^{5/4}}{1 + x^{5/2}} \ge \frac{1 + \frac{5}{4} x^2}{1 + \frac{1}{2} x^2} = 1 + \frac{3/4}{1 + x^2/2} x^2 \ge 1 + \frac{8}{11} x^2 > 1 + \frac{1}{2} x^2.$$
 
-**Proof of Theorem 1.** In `#6601` eq. (4)–(5), for any real $q = d / (2n) \in [1, 2]$ on the enlarged axis $j$ with fixed perpendicular length $v^D$,
-$$\log(1 + p(n; d^A, v^D)) = \log(1 + p(n; (2n)^A, v^D)) + (q - 1)\log(1 + p(n; (2n)^P, v^D)) - E_{n^F} - E_{n^P} + E_{(2n)^F},$$
-where $E_{n^F}, E_{n^P} \ge 0$ and
-$$e^{E_{(2n)^F}} = \frac{1 + B_{2n}}{1 + B_d}(1 + R_{2n})^{q-1} \le (1 + B_{2n})(1 + R_{2n}) \le 1 + x^2,$$
-applying the Key Sharpening Lemma to the rotated section $\Sigma' = ((2n)^F, v^D)$ whenever $p(n; \Sigma') \le x \le 1/\sqrt{3}$. Since both base terms are at most $\log(1 + x)$ and $q \le 2$, we obtain
-$$p(n; d^A, v^D) \le (1 + x)^2(1 + x^2) - 1 = g_*(x) \qquad (d \in [2n, 4n]).$$
-Notice $g_*(x) = 2x + 2x^2 + 2x^3 + x^4$ has nonnegative coefficients and $g_*(0) = 0$. Repeating twice (first enlarging $d_1 \in [2s, 4n]$, then $d_2 \in [2s, 4n]$) yields $p(n; \Sigma) \le g_*(g_*(x))$ on $[2s, 4n]^2$ for all boundary types.
+(2) Write $a_i = r_i^n \ge 0$ with $A = \sum_i a_i \le x$, $S = R_{2n} = \sum_i a_i^2 \le A^2 \le x^2$, and $T = R_{2qn} = \sum_i a_i^{2q}$. (If $A = 0$, the claim is trivial.) By Jensen on the convex map $u \mapsto u^{2q - 1}$ ($2q - 1 \ge 1$) with weights $a_i / A$,
+$$T = A \sum_i \frac{a_i}{A} a_i^{2q - 1} \ge A\left(\frac{S}{A}\right)^{2q - 1} = \frac{S^{2q - 1}}{A^{2q - 2}} \ge \frac{S^{2q - 1}}{x^{2q - 2}}.$$
+Setting $S = \theta x^2$ ($\theta \in [0, 1]$), we get $e^{E_j^P} \le \frac{(1 + \theta x^2)^q}{1 + \theta^{2q - 1} x^{2q}} =: \varphi(\theta)$. Writing $t := q - 1 \in [0, 1]$, the sign of $\varphi'(\theta) / (x^2 \varphi(\theta))$ equals
+$$q - (2q - 1)(\theta x)^{2q - 2} - (q - 1)\theta^{2q - 1} x^{2q} \ge (1 + t) - (1 + 2t) x^{2t} - t x^{2 + 2t}.$$
+For $x \in [0, 1/4]$, $x^{2t} \le 16^{-t} \le (1 + t\log 16)^{-1} \le (1 + 2t)^{-1}$ (as $\log 16 = 4\log 2 > 2$), so $(1 + 2t) x^{2t} \le 1$ and $t x^{2 + 2t} \le t$, giving $\varphi'(\theta) \ge 0$ on $[0, 1]$ and hence $e^{E_j^P} \le \varphi(1) = h_P(x, q)$.
 
-Let $q_*(x) := g_*(g_*(x))^2 / x$. Because $g_*(g_*(x)) = 4x + O(x^2)$ has nonnegative coefficients, $q_*(x)/x = (g_*(g_*(x))/x)^2$ is strictly increasing on $(0, \infty)$. Exact rational arithmetic in `verify.py` verifies $3 g_*(g_*(\rho_{\max}^*))^2 < 1$ and $q_*(\rho_{\max}^*) < 1$ at $\rho_{\max}^* = \frac{4637}{100000}$, hence for all $\rho \in (0, \rho_{\max}^*]$ by monotonicity. The adaptive dyadic induction $n_k = 2^k s$, $x_k = \rho q_*(\rho)^{2^k - 1}$ gives:
-$$p(n_{k+1}; \Sigma) \le g_*(g_*(x_k))^2 = x_k q_*(x_k) \le x_k \cdot \frac{x_k}{\rho} q_*(\rho) = \rho q_*(\rho)^{2^{k+1} - 1} = x_{k+1}.$$
-Thus $r_i \le e^{-m_*(\rho)}$ with $m_*(\rho) = s^{-1}\log(1/q_*(\rho))$ on every section with both sides $\ge 2s$. For the uniform bound `#6601` eq. (7) at arbitrary fixed $A \ge 1$ ($q \le A$), for $q \ge 2$ the Key Sharpening Lemma together with $R_{2n} \le x^2$ gives
-$$e^{E_{(2n)^F}} \le \bigl[(1 + B_{2n})(1 + R_{2n})\bigr](1 + R_{2n})^{q-2} \le (1 + x^2)^{q-1},$$
-so $p(n; d^A, v^D) \le (1 + x)^q (1 + x^2)^{q-1} - 1 = O(x)$ as $x \to 0^+$. Hence `#6601` (`2-limits.md`) applies verbatim with $m = m_*(\rho)$, giving claims 1–3. Claim 4 follows because $g(x) - g_*(x) = x^2 + 2x^3 + 2x^4 + 2x^5 + x^6$ has strictly positive coefficients on $(0, \infty)$, and exact series expansion in `verify.py` yields the Taylor coefficients. $\square$
+For monotonicity: $\partial_q \log h_P(x, q) = \log(1 + x^2) + \frac{x^{2q}\log(1/x^2)}{1 + x^{2q}} > 0$ on $x \in (0, 1)$; $\partial_x \log h_P(x, q) = \frac{2qx(1 - x^{2q-2})}{(1+x^2)(1+x^{2q})} > 0$ on $(0, 1), q > 1$. Finally, let $p(x) := h_P(x, q) - 1$ for $x \in (0, 1/4], q \in [5/4, 7/5]$. Using $(1+x^2)(1+x^{2q}) \le (17/16)^2 = 289/256$ (so $2/(289/256) = 512/289 > 7/4$), $1 - e^{-v} \le v$, $\log(1+x^2) \le x^2$, $\log(1+x^{2q}) \ge x^{2q} - \frac{1}{2} x^{4q}$, $x^{2q-2} \le (1/4)^{1/2} = 1/2$, and $x^{4q-2} \le (1/4)^3 = 1/64$:
+$$\frac{x p'(x)}{1 + p(x)} = \frac{2q(x^2 - x^{2q})}{(1 + x^2)(1 + x^{2q})} \ge \frac{7}{4} q(x^2 - x^{2q}), \qquad \frac{p(x)}{1 + p(x)} = 1 - e^{-\log h_P(x,q)} \le q x^2 - x^{2q} + \frac{1}{2} x^{4q}.$$
+Since $\frac{7}{4} q - 1 \ge \frac{19}{16} > 0$,
+$$\frac{x p'(x) - p(x)}{x^2(1 + p(x))} \ge \frac{3}{4} q - \Bigl(\frac{7}{4} q - 1\Bigr) x^{2q - 2} - \frac{1}{2} x^{4q - 2} \ge \frac{3}{4} q - \Bigl(\frac{7}{8} q - \frac{63}{128}\Bigr) = \frac{63}{128} - \frac{q}{8} \ge \frac{203}{640} > 0,$$
+proving $(p(x)/x)' > 0$ on $(0, 1/4]$. $\square$
 
-**Proof of Corollary 1B.** Tracking the three boundary classes $(a, b, c) = (p_{\mathrm{FF}}, \max(p_{\mathrm{FP}}, p_{\mathrm{PF}}), p_{\mathrm{PP}})$ at time $n$ on $[2s, 2n]^2$: in the first enlargement ($d_1 \in [2s, 4n]$ with $d_2 \in [2s, 2n]$, transfer along $i$, enlarge $d_1^A$, fixed $d_2^D$), base 1 has section $((2n)^A, d_2^D)$, base 2 has $((2n)^P, d_2^D)$, and the error section is $((2n)^F, d_2^D)$, giving $(a_{\mathrm{LS}}, b_{\mathrm{LS}}^{(1)}, b_{\mathrm{LS}}^{(2)}, c_{\mathrm{LS}})$. In the second enlargement ($d_2 \in [2s, 4n]$ with $d_1 \in [2s, 4n]$), base 1 is $(d_1^A, (2n)^D)$, base 2 is $(d_1^A, (2n)^P)$, and error is $(d_1^A, (2n)^F)$, giving $(a', b'^{(1)}, b'^{(2)}, c')$. Every coordinate of $F(a, b, c)$ is a polynomial in $(a, b, c)$ with nonnegative coefficients and every monomial of total degree at least $2$ (verified symbolically in `verify.py`), so $F$ is componentwise monotone and satisfies $F(t v) \le t^2 F(v)$ for all $t \in [0, 1]$ and $v \in \mathbb{R}_+^3$.
-- For $K = 1$: if $3 \max F(v_0) < 1$ and $F(v_0) \le \lambda_1 v_0$ ($\lambda_1 \in (0, 1)$), induction yields $v_k \le \lambda_1^{2^k - 1} v_0$ for all $k \ge 0$, so $r_i \le \lambda_1^{1/s}$.
-- For $K = 4$: if $3 \max F^r(v_0) < 1$ ($r = 1, 2, 3, 4$) and $F^4(v_0) \le \lambda_4 v_0$ ($\lambda_4 \in (0, 1)$), then $F^4(t v_0) \le t^{16} F^4(v_0) \le t^{16} \lambda_4 v_0$ gives $v_{4m} \le \lambda_4^{(16^m - 1)/15} v_0$ and $v_{4m+r} \le \lambda_4^{2^r(16^m - 1)/15} F^r(v_0)$, whence $r_i \le \lambda_4^{1/(15 s)}$ on taking $m \to \infty$ (with $n_{4m} = 2^{4m} s = 16^m s$). The uniform bound `#6601` eq. (7) follows immediately from exponential decay of all three classes. $\square$
+#### Lemma 1.2 (Fractional Time-Step Contraction, cf. `#8995` Lemma 5.1(2))
+For any $q \in [5/4, 7/5]$, any section $\Sigma$, and any integer $t \ge 1$ with $qt \in \mathbb{Z}$ and $p(t; \Sigma) \le y \le 1/5$, we have $p(qt; \Sigma) \le y^q$.
+
+*Proof.* Write $R = R_t, B = B_t$. Since $0 \le r_i < 1$ and $q \ge 1$, $R_{qt} \le R^q$, $B_{qt} \le B R^{q-1}$, and $B \le (y - R)/(1 - y R)$ (if $y = 0$, $p(qt) = 0$). Dropping $B_{2qt} \ge 0$ and setting $t_0 = R/y \in [0, 1]$, multiplying $y^q - p(qt)$ by $(1 - y^2 t_0)/y^q > 0$ yields at least
+$$(1 - t_0^{q-1}) + y^2 t_0(t_0^q - 1) - (1 - t_0) y^q t_0^{2q-1} \ge (1 - t_0)\bigl((q - 1) - q y^2 - y^q\bigr),$$
+using concavity $1 - t_0^{q-1} \ge (q - 1)(1 - t_0)$, convexity $t_0^q - 1 \ge -q(1 - t_0)$, and $t_0^{2q-1} \le 1$. Since $7^4 = 2401 < 3125 = 5^5 \implies (1/5)^{5/4} < 1/7$, we obtain $(q - 1) - q y^2 - y^q \ge \frac{1}{4} - \frac{7}{125} - \frac{1}{7} = \frac{179}{3500} > 0$. $\square$
+
+**Proof of Theorem 1.** Define the integer sequence $n_0 := s$ and $n_{k+1} := \lceil 5 n_k / 4 \rceil$, with $q_k := n_{k+1} / n_k$. For $n_k \in \{3, 4, 5, 6\}$, $(n_k, n_{k+1}) = (3, 4), (4, 5), (5, 7), (6, 8)$ with $q_k \in \{4/3, 5/4, 7/5\} \subset [5/4, 7/5]$; for $n_k \ge 7$, $\frac{5}{4} \le q_k \le \frac{5}{4} + \frac{3}{4 n_k} \le \frac{38}{28} < \frac{7}{5}$. Thus $q_k \in [5/4, 7/5]$ for all $k \ge 0$.
+
+Fix $\rho \in (0, \rho_{\max}^*]$ with $\rho_{\max}^* = \frac{273}{5000}$ and set $x_k := \rho\, q_*(\rho)^{(n_k - s)/s}$. By Lemma 1.1(2) and `#8995` Lemma 5.1(3) (which proves $((1+x)^q - 1)/x$ is strictly increasing for $q > 1$), writing $g_q^P(x) = (1 + u_1(x))(1 + u_2(x)) - 1$ with $u_1(x) = (1+x)^q - 1$ and $u_2(x) = h_P(x, q) - 1$ shows $g_q^P(x)/x = u_1/x + u_2/x + x(u_1/x)(u_2/x)$ is strictly increasing on $(0, 1/4]$, and $g_q^P$ is strictly increasing in both $x$ and $q$ on $[0, 1/4] \times [5/4, 7/5]$. Hence $q_{\mathrm{eff}}(x; q)/x = (g_q^P(g_q^P(x))/x)^{q/(q-1)}$ is strictly increasing on $(0, \rho_{\max}^*]$, and so is $q_*(x)/x = \sup_{q \in [5/4, 7/5]} q_{\mathrm{eff}}(x; q)/x$. Rigorous 1024-subinterval 80-dps Arb certification in `verify.py` verifies $q_*(\rho_{\max}^*) < 1$, $g_{7/5}^P(\rho_{\max}^*) < 1/4$, and $g_{7/5}^P(g_{7/5}^P(\rho_{\max}^*)) < 1/5$; by monotonicity the same holds for all $\rho \in (0, \rho_{\max}^*]$.
+
+For the induction step $k \to k + 1$, assume $p(n_k; \Sigma) \le x_k \le \rho$ on $[2s, 2n_k]^2$ for all boundary types. Take any $d_1, d_2 \in [2s, 2n_{k+1}]$. First fix $d_2 \in [2s, 2n_k]$: if $d_1 \le 2n_k$, $p(n_k) \le x_k \le g_{q_k}^P(x_k)$; if $2n_k < d_1 \le 2n_{k+1}$, let $q = d_1/(2n_k) \in (1, q_k]$, so Lemma 1.1 gives $e^{E_j^F} \le h_F(x_k) < h_P(x_k, 5/4) \le h_P(x_k, q_k)$ and $e^{E_j^P} \le h_P(x_k, q) \le h_P(x_k, q_k)$, yielding $p(n_k; d_1^A, d_2^D) \le g_{q_k}^P(x_k)$ for all $A, D \in \{F, P\}$. Repeating on $d_2 \in [2s, 2n_{k+1}]$ (with $g_{q_k}^P(x_k) < 1/4$) yields $p(n_k; \Sigma) \le g_{q_k}^P(g_{q_k}^P(x_k)) < 1/5$ on all $[2s, 2n_{k+1}]^2$. Applying Lemma 1.2 gives
+$$p(n_{k+1}; \Sigma) \le g_{q_k}^P(g_{q_k}^P(x_k))^{q_k} = x_k^{q_k}\left(\frac{q_{\mathrm{eff}}(x_k; q_k)}{x_k}\right)^{\!q_k - 1} \le \rho\left(\frac{x_k}{\rho}\right)^{\!q_k} q_*(\rho)^{q_k - 1} = \rho\, q_*(\rho)^{(n_{k+1} - s)/s} = x_{k+1}.$$
+Taking $k \to \infty$ gives $r_i \le e^{-m_*(\rho)}$ with $m_*(\rho) = s^{-1}\log(1/q_*(\rho))$ on every section with both sides $\ge 2s$. For the uniform bound `#6601` eq. (7) at arbitrary fixed $A \ge 1$ and large $t \ge s$, pick the largest $n_k \le t$ (so $t/n_k < 7/5$) and enlarge twice from $2n_k$ to $At$ with ratio $q_{\mathrm{ext}} \le \frac{7}{10} A$; dropping $1 + S_A(d) \ge 1$ gives $e^{E_j^A} \le (1 + x^2)^{q_{\mathrm{ext}}}$ for both $A = F, P$, so $p(n_k; \Sigma)$ is bounded by the twice-iterated map $((1+x)(1+x^2))^{q_{\mathrm{ext}}} - 1 = O_A(x_k) = O_A(e^{-m_*(\rho) t})$. Thus `#6601` (`2-limits.md`) applies verbatim, proving claims 1–3.
+
+For claim 4, `verify.py` certifies rigorously via 1024 Arb intervals that (a) on $(0, 1/25]$, $q_*(\rho)/\rho \le q_*(1/25)/(1/25) \le \sup_{q\in[5/4,7/5]}(g_q^P(g_q^P(1/25))/(1/25))^{q/(q-1)} < 16 < q_{7229}(\rho)/\rho$, and (b) on $[1/25, 83/2000]$, $q_*(\rho) \le q_*(83/2000) < 0.666 < 0.945 < q_{7229}(1/25) \le q_{7229}(\rho)$. As $\rho \to 0^+$, $g_q^P(\rho) = q\rho + O(\rho^2)$ uniformly on $[5/4, 7/5]$, so $q_*(\rho)/\rho \to \sup_{q \in [5/4, 7/5]} q^{2q/(q-1)} = (7/5)^7 = \frac{823\,543}{78\,125}$ because $\frac{d}{dq}[\frac{q\log q}{q-1}] = \frac{q - 1 - \log q}{(q - 1)^2} > 0$ for all $q > 1$. For pure $q = 2$ (Remark 1.1), Lemma 1.1(2) gives $g_2^P(x)$ valid for $x \le 1/4$, verified in exact `Fraction` and truncated power series in `verify.py`. $\square$
+
+**Proof of Corollary 1B.** For any $t \in [0, 1]$, $q \in [5/4, 7/5]$, and $u, w \in (0, 1/4]$, consider the two elementary enlargement factors:
+- $H_F(u, w; t) := (1 + tu)(1 + tw)^{q-1}(1 + t^2 u^2 / 2) - 1$: with $L(t) = \log(1 + H_F)$, we have
+  $$L'(t)^2 + L''(t) \ge \frac{(q-1)w}{(1+tu)(1+tw)^2}\bigl[(2u - (2-q)w) + qtuw\bigr] + \frac{u^2(1 - t^2 u^2/2)}{(1 + t^2 u^2/2)^2} \ge 0$$
+  whenever $0 < u \le w \le \frac{8}{3} u$ (since $q \ge 5/4 \implies \frac{2}{2-q} \ge \frac{8}{3}$) and $u \le 1$. Thus $H_F$ is convex with $H_F(0) = 0$, so $H_F(u, w; t) \le t H_F(u, w; 1)$.
+- $H_P(u, w; t) := (1 + tu)^q h_P(tw, q) - 1$: both $((1 + tu)^q - 1)/t$ and $(h_P(tw, q) - 1)/t$ (by Lemma 1.1(2)) are nonnegative and nondecreasing on $(0, 1]$, so $H_P(u, w; t)/t$ is nondecreasing, giving $H_P(u, w; t) \le t H_P(u, w; 1)$ for all $u, w \in (0, 1/4]$.
+
+For each certified triple $v_0 = (a_0, b_0, c_0)$, 512-subinterval 80-dps Arb checks across all $q \in [5/4, 7/5]$ confirm $0 < a_0 \le b_0 \le c_0 \le 1/4$, $b_0 \le \frac{8}{3} a_0$, $c_0 \le \frac{8}{3} b_0$, $\mathrm{fp}_{\mathrm{LS}}/\mathrm{ff}_{\mathrm{LS}} \le \frac{8}{3}$, $\mathrm{pp}_{\mathrm{LS}}/\mathrm{pf}_{\mathrm{LS}} \le \frac{8}{3}$, all first-stage outputs $< 1/4$, all second-stage outputs $< 1/5$, and $F_q(v_0) \le \lambda_1^{q-1} v_0$ with $\lambda_1 < 1$. By componentwise monotonicity of both stages, $F_q(t v_0) \le t^q F_q(v_0)$ for all $t \in [0, 1]$. For the sequence $n_0 = s, n_{k+1} = \lceil 5 n_k / 4 \rceil = q_k n_k$ and $t_k = \lambda_1^{(n_k - s)/s}$, note that for $\mathrm{FP}$ (equivalently $\mathrm{PF}$ by axis permutation) on $[2s, 2n_{k+1}]^2$, enlarging the $F$ side first gives $\mathrm{fp}_2$ and enlarging the $P$ side first gives $\mathrm{pf}_2$, so both valid bounds give $\min(\mathrm{fp}_2, \mathrm{pf}_2)$ (and $d \le 2n_k$ is covered since each enlargement factor is $\ge 1$). Lemma 1.2 then yields $v(n_{k+1}) \le F_{q_k}(t_k v_0) \le t_k^{q_k} \lambda_1^{q_k - 1} v_0 = t_{k+1} v_0$, whence $r_i \le \lambda_1^{1/s}$ and `#6601` eq. (7) follows as in Theorem 1. $\square$
 
 **Proof of Theorem 1C.** Identical to `#6883` eq. (14) with $24\rho$ replaced by $q_*(\rho)$: in each large section, $r^{j+k} \le r^j q_*(\rho)^{k/s}$ yields $0 \le G_b(j+k) \le q_*(\rho)^{k/s} G_b(j)$ in the common limit; dividing by $G_b(j) > 0$ and taking logarithms gives the bound. $\square$
 
@@ -296,10 +331,10 @@ By Corollary 2B on periodic tori with all three periods tending to infinity, $1 
 ## 4. Verification, Negative Controls, and Honest Scope
 
 `PYTHONDONTWRITEBYTECODE=1 bash verify.sh` runs `verify.py --tamper` (with `-O` guard rejecting disabled assertions, exit code `2`) performing:
-1. Exact symbolic (`SymPy`) proofs of the Key Sharpening Lemma, doubling factorization, series comparison ($16 + 96\rho$ vs. $16 + 144\rho$), degree-$\ge 2$ homogeneity of $F(a,b,c)$, quaternion $\mathbb{H}$ variance identities ($\alpha_2 = 2, c_2 = 1$), and $M_3(\mathbb{C})$ identities ($\alpha_3 = 6, c_3 = 2$).
-2. Exact rational (`fractions.Fraction`) checks of $\rho_{\max}^* = \frac{4637}{100000}$, $K = 1$ asymmetric triples, arbitrary-integer binary fan path enumeration ($r = 2..36$: edge-simplicity, span, length, congestion $\le \frac{9}{4}\log_2(2r) + 10$), algebraic fan inequalities ($r = 2..64$), $F_k(M) \le \frac{3}{4} k M$ and Cauchy–Schwarz swap bound ($r = 2..64$), bootstrap constants for both $J = 1024$ and $J = 512$, and all constants in Theorems 3 and 4.
-3. Independent 80-dps `python-flint` Arb interval certifications for $\rho_{\mathrm{crit}}^* \in (0.046372165, 0.046372166)$, mass-gap ratios, the $K = 4$ asymmetric triple $(\frac{3}{100}, \frac{3}{100}, \frac{1}{20})$, and 3D Coulomb ratios.
-4. `python3 -B verify.py --tamper`: **16/16** adversarial tamper tests rejected (`T1`–`T16`).
+1. Exact symbolic (`SymPy`) proofs of the $A = F$ factorization, the $A = P$ counterexample $(1+x^2)^2/(1+x^4) - (1+x^2) = x^2(1-x^4)/(1+x^4) > 0$, the quadratic completion $\frac{32}{75} - \frac{2}{3}(r - 4/5)^2$, quaternion $\mathbb{H}$ variance identities ($\alpha_2 = 2, c_2 = 1$), and $M_3(\mathbb{C})$ identities ($\alpha_3 = 6, c_3 = 2$).
+2. Exact rational (`fractions.Fraction`) checks of integer steps $n_{k+1} = \lceil 5n_k/4\rceil$, $h_F < h_P(x, 5/4)$, superlinearity margin $203/640 > 0$, Bernoulli margin $179/3500 > 0$, pure $q = 2$ Remark 1.1 ($\rho_{\max} = 2081/50000$, series `[16, 144, 932, 4776]` vs. `#7229`'s `4920`), arbitrary-integer binary fan path enumeration ($r = 2..36$: edge-simplicity, span, length, congestion $\le \frac{9}{4}\log_2(2r) + 10$), algebraic fan inequalities ($r = 2..64$), $F_k(M) \le \frac{3}{4} k M$ and Cauchy–Schwarz swap bound ($r = 2..64$), bootstrap constants for both $J = 1024$ and $J = 512$, and all constants in Theorems 3 and 4.
+3. Independent 80-dps `python-flint` Arb interval certifications (1024 subintervals covering $[5/4, 7/5]$ for Theorem 1; 512 subintervals for Corollary 1B) certifying $\rho_{\max}^* = 273/5000$, $q = 7/5$ critical root $0.054679839116$, mass-gap bounds at $1/25$ and $83/2000$, strict dominance $q_*(\rho) < q_{7229}(\rho)$ on all of $(0, 83/2000]$, the three $K = 1$ asymmetric triples up to $8/125 = 0.064$, and 3D Coulomb ratios.
+4. `python3 -B verify.py --tamper`: **18/18** adversarial tamper tests rejected (`T1`–`T18`, including `T3` rejecting false $e^{E_j^P} \le 1 + x^2$, `T17` rejecting false $e^{E_j^P} \le (1+x^2)^{q-1}$, and `T18` rejecting Bernoulli violation at $y = 1/2$).
 
 **What remains open:** No theorem here establishes unconditional weak-coupling exponential decay of the neutral spatial plaquette $P$ in every free-box limit for all $b \ge b_1$. Theorem 1 requires a finite verification of the three mixed-boundary ratios at one scale $s \ge 3$; Theorem 3 proves that the charged center-sector contribution forces $s > c(N, \rho) b / \log(2 + b)$ for any such test. Bridging this gap requires controlling the neutral sector directly at weak coupling (e.g., beyond the $O(b)$ confinement scale where the 3D Yang–Mills mass gap $m_g \sim c/b$ emerges).
 
@@ -312,5 +347,6 @@ By Corollary 2B on periodic tori with all three periods tending to infinity, $1 
 - Denis Titov, *PC-141 Solution: YM-C4 — A $b/\log(2+b)$ necessary scale for the mixed-boundary test and winding bounds in 3D SU(2) and SU(3)*, accepted issue `#6883`, https://github.com/OpenRSI-Foundation/physics-commons/issues/6883 (pinned `proof.md`, `1-seam.md`, `2-rectangles.md`, `3-winding.md`, `4-periodic.md` at `762f284e2033ebb1d9daf669110cba35cbaaa0c3`)
 - Haoyu Sun (`DavetheSlayer`), *PC-141 YM-C4: Sharpened 3D SU(2)/SU(3) mixed-boundary test, explicit rectangle bounds, linear-scale and $O(b^{-2})$ wide-cylinder winding gaps*, accepted issue `#7229`, https://github.com/OpenRSI-Foundation/physics-commons/issues/7229 (pinned `proof.md`, `RESULTS.md`, `verify_certificate.py` at `f6f3f241a42de51cd92838e541349daa840ba6ef`)
 - Denis Titov, *PC-141 Solution: YM-C2 — Logarithmic perimeter gain up to $\beta_W^{2/7}$ for SU(2) rectangles and a conditional area law*, accepted issue `#6645`, https://github.com/OpenRSI-Foundation/physics-commons/issues/6645 (pinned `3-loops.md` at `9ad9f07281f3c142f88809443a0f171b10a0652c`, used only in Corollary 4B)
+- Xiao Huang (`xiaohuang-6`), *PC-141 Solution (YM-C2): 3D SU(2) perimeter gain to $\beta_W^{5/16}$, Haar TV prefactor 29/20, and fractional-$q$ conditional area law to $\rho = 1/19$*, open sibling issue `#8995`, https://github.com/OpenRSI-Foundation/physics-commons/issues/8995 (at `46aac812d9ad124e9fb4e19b63582634c2e0d5aa`; flagged the $A = F$ vs. $A = P$ distinction in `#6601` eq. (4) and introduced fractional-$q$ time-step contraction in Lemma 5.1)
 - Arka Adhikari and Sky Cao, *Correlation decay for finite lattice gauge theories at weak coupling*, Ann. Probab. **53**(1), 140–174 (2025), https://arxiv.org/abs/2202.10375 (literature context: weak-coupling exponential decay for finite gauge groups)
 - Yuanhong Guo, Zeyu Li, Gang Yang, and Guorui Zhu, *Bootstrapping SU(3) Lattice Yang–Mills Theory* (2025), https://arxiv.org/abs/2502.14421 (literature context: positivity bootstrap for $SU(3)$ plaquette bounds)
